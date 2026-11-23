@@ -122,21 +122,31 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-3">
           <div>
             <label class="block text-[11px] font-medium text-slate-400 mb-1.5">散熱片 (HS) 結構型態</label>
             <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-              <button type="button" data-hs="flat" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">平板 Flat</button>
-              <button type="button" data-hs="stepDown" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition">下凸 -A</button>
+              <button type="button" data-hs="flat" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition">平板 Flat</button>
+              <button type="button" data-hs="stepDown" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">下凸 -A</button>
               <button type="button" data-hs="stepUp" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">上凹 +A</button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1.5">公差疊加統計模型</label>
-            <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-              <button type="button" data-mode="WC" class="mode-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">Worst-Case</button>
-              <button type="button" data-mode="RSS" class="mode-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition" title="RSS (Root Sum Square)">RSS</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1.5">公差疊加統計模型 <span class="text-indigo-400">(推薦 RSS)</span></label>
+              <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <button type="button" data-mode="WC" class="mode-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">Worst-Case</button>
+                <button type="button" data-mode="RSS" class="mode-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition" title="RSS (Root Sum Square) - 推薦預設">RSS</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1.5">壓縮率 (CR) 分母算法 <span class="text-emerald-400">(推薦 D_nom)</span></label>
+              <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 font-mono">
+                <button type="button" data-cr-denom="MODIFY" class="cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition" title="修正實際分母：Min X / D_min 與 Max X / D_max">D_modify</button>
+                <button type="button" data-cr-denom="NOM" class="cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition" title="標稱厚度分母：X / D_nom - 推薦預設">D_nom</button>
+              </div>
             </div>
           </div>
         </div>
@@ -187,14 +197,14 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/60 text-xs font-mono">
-              <tr id="rowDimA">
+              <tr id="rowDimA" class="opacity-40">
                 <td class="py-2.5 pr-3 font-sans">
                   <div class="font-medium text-amber-400">A: HS 台階高度</div>
-                  <div class="text-[10px] text-slate-500" id="descDimA">下凸縮減 Gap</div>
+                  <div class="text-[10px] text-slate-500" id="descDimA">Flat 無台階</div>
                 </td>
-                <td class="py-2 px-1.5"><input type="number" id="nomA" value="0.100" step="0.005" class="dim-input w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-slate-100 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 px-1.5"><input type="number" id="pTolA" value="0.050" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 pl-1.5"><input type="number" id="nTolA" value="0.050" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-2 px-1.5"><input type="number" id="nomA" value="" step="0.005" class="dim-input w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-slate-100 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-2 px-1.5"><input type="number" id="pTolA" value="" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-2 pl-1.5"><input type="number" id="nTolA" value="" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 focus:border-indigo-500 focus:outline-none"></td>
               </tr>
               <tr>
                 <td class="py-2.5 pr-3 font-sans">
@@ -244,19 +254,19 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">壓縮率下限 (%)</label>
-              <input type="number" id="limitMinComp" value="10" min="0" max="95" placeholder="自動(曲線)" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none">
+              <input type="number" id="limitMinComp" value="" min="0" max="95" placeholder="自動(曲線)" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none">
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">壓縮率上限 (%)</label>
-              <input type="number" id="limitMaxComp" value="70" min="1" max="99" placeholder="自動(曲線)" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none">
+              <input type="number" id="limitMaxComp" value="" min="1" max="99" placeholder="自動(曲線)" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none">
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">壓力上限 (psi)</label>
-              <input type="number" id="limitMaxPSI" value="80" min="1" max="1000" placeholder="不限" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none">
+              <input type="number" id="limitMaxPSI" value="" min="1" max="1000" placeholder="不限" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none">
             </div>
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">熱阻上限 (Rmax)</label>
-              <input type="number" id="limitMaxRth" value="1.50" step="0.05" min="0.01" placeholder="不限" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none">
+              <input type="number" id="limitMaxRth" value="" step="0.05" min="0.01" placeholder="不限" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none">
             </div>
           </div>
         </div>
@@ -425,7 +435,13 @@
           </div>
           <div>
             <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400" id="verdictTag">選型評估結果 (VERDICT)</div>
-            <div class="text-base sm:text-lg font-bold text-slate-100" id="verdictTitle">PASS - 設計安全</div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div class="text-base sm:text-lg font-bold text-slate-100" id="verdictTitle">PASS - 設計安全</div>
+              <span id="verdictScoreBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold" title="依熱阻裕度、應力保護、壓縮率平衡度計算之綜合適配度評分 (1~99分)">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                <span id="verdictScoreText">適配度 -- 分</span>
+              </span>
+            </div>
             <p class="text-xs text-slate-300 mt-0.5" id="verdictDesc">所有幾何與熱傳壓力指標均符合工程標準規範（安全餘裕 &gt; 20%）。</p>
           </div>
         </div>
@@ -538,9 +554,8 @@
                 <i data-lucide="help-circle" class="w-3 h-3"></i>
               </button>
             </div>
-            <div class="h-7 grid grid-cols-2 gap-0.5 bg-slate-950 p-0.5 rounded-lg border border-slate-800 font-mono text-[11px]">
-              <button type="button" data-cr-denom="ACTUAL" class="cr-denom-btn rounded font-semibold bg-emerald-600 text-white transition">D_actual</button>
-              <button type="button" data-cr-denom="NOM" class="cr-denom-btn rounded font-semibold text-slate-400 hover:text-slate-200 transition">D_nom</button>
+            <div id="crDenomSubtitle" class="h-7 flex items-center justify-center bg-slate-950 rounded-lg border border-slate-800/80 text-[11px] font-mono text-emerald-400/90">
+              CR = X / D_nom
             </div>
           </div>
 
@@ -1344,7 +1359,7 @@
             標準選型流程與 Main / Second Source 多組機構管理
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
-            <li><strong class="text-slate-100">步驟 1（機構結構與公差模型）</strong>：選擇散熱片型態（<strong>平板 Flat</strong>、<strong>下凸 -A</strong> 縮減間隙、<strong>上凹 +A</strong> 增加間隙），並依專案規範切換 <strong>RSS（均方根統計公差）</strong> 或 <strong>Worst-Case（極值公差）</strong>。</li>
+            <li><strong class="text-slate-100">步驟 1（機構結構與公差模型 — <span class="text-emerald-300">推薦預設 RSS + D_nom</span>）</strong>：選擇散熱片型態（<strong>平板 Flat</strong>、<strong>下凸 -A</strong> 縮減間隙、<strong>上凹 +A</strong> 增加間隙）。系統預設採用工程實務最推薦的 <strong class="text-indigo-300">RSS（均方根統計公差）</strong> 搭配 <strong class="text-emerald-300">D_nom（標稱厚度分母）</strong>，避免多個獨立零件極值同時發生的過度保守估算，並與原廠規格書測試定義對齊；若有特殊極嚴苛規範亦可手動切換為 Worst-Case 或 D_modify。</li>
             <li><strong class="text-slate-100">步驟 2（尺寸鏈與設計規格上下限）</strong>：輸入 A（HS 台階）、B（螺柱/Nut 高度）、C（晶片總高度）、E（額外間隙或 PCB 翹曲），以及該晶片的壓縮率上下限、最大承受壓力 (PSI) 與最差熱阻上限 (R<sub>max</sub>)。右上角可切換「±對稱同步」或「±獨立公差」。</li>
             <li><strong class="text-slate-100">多組機構管理（Main / Second Source）</strong>：點擊「<strong>存為機構條件</strong>」可保存多組不同公差或上限的機構條件（點擊標籤上的鉛筆可重新命名；點擊標籤可回填至主畫面修改，再按「<strong>更新</strong>」覆寫）。</li>
             <li><strong class="text-slate-100">步驟 3（選料與跨組智慧交集搜尋）</strong>：可直接下拉選擇料號，或點擊「<strong>自動搜尋通過 PAD</strong>」；當已儲存多組機構條件時，系統預設勾選「<strong>跨組交集</strong>」，自動篩選出<strong>所有機構組別皆通過</strong>的共用料號並依「綜合適配度評分 (1~99分)」排序推薦。</li>
@@ -1391,41 +1406,41 @@
         <section class="bg-slate-950/70 border border-amber-500/30 rounded-xl p-4 space-y-2.5">
           <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] flex items-center justify-center font-mono">4</span>
-            綜合適配度評分標準 (1～99 分制扣分模型)
+            綜合適配度評分標準 (1～99 分制連續扣分模型)
           </h4>
-          <p class="text-slate-300">在「自動搜尋通過 PAD」與「機構尺寸逆向最佳化」中，系統以滿分 <strong class="text-white">100 分</strong>為基準，依下列 4 項工程指標進行連續扣分（最終分數限制於 <code class="text-amber-300">1 ～ 99 分</code>），分數越高代表散熱效能、結構安全與公差餘裕越均衡：</p>
+          <p class="text-slate-300">主畫面判定橫幅、「自動搜尋通過 PAD」與「機構尺寸逆向最佳化」均採用統一的 <strong class="text-white">100 分基準連續扣分模型</strong>（最終分數限制於 <code class="text-amber-300">1.0 ～ 99.9 分</code>），依下列 4 項工程指標進行量化評估：</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-0.5">
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-sky-300">1. 熱阻裕度表現 (最高扣 38～45 分)</span>
-                <span class="text-[10px] font-mono text-sky-400/80">權重最高</span>
+                <span class="text-[10px] font-mono text-sky-400/80">散熱效能優先</span>
               </div>
-              <p class="text-[11px] text-slate-400">依最差熱阻 <code class="text-slate-200">Rmax</code> 佔熱阻上限之比例連續扣分（若未設熱阻上限，則依同批候選料號之相對區間進行正規化評比），確保散熱效能優先。</p>
+              <p class="text-[11px] text-slate-400">依最差熱阻 <code class="text-slate-200">Rmax</code> 佔熱阻上限之比例連續扣分（<code class="text-slate-200">(Rmax / 上限) × 38</code>，最高扣 45.6 分；若未設熱阻上限，則依同批候選料號相對區間正規化或依實測熱阻扣分），確保散熱裕度最大化。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-amber-300">2. 結構應力保護 (最高扣 28 分)</span>
-                <span class="text-[10px] font-mono text-amber-400/80">&gt;80% 上限才扣分</span>
+                <span class="text-[10px] font-mono text-amber-400/80">≤65%零扣分 / &gt;80%加速</span>
               </div>
-              <p class="text-[11px] text-slate-400">當 <code class="text-slate-200">Max PSI</code> 位於上限 80% 以內的安全區時<strong class="text-slate-200">完全不扣分（0 分）</strong>；超過上限 80% 進入警戒區後才依超標程度連續扣分（最高 28 分），避免無故懲罰安全區內的導熱墊。</p>
+              <p class="text-[11px] text-slate-400">當 <code class="text-slate-200">Max PSI</code> ≤ 壓力上限 <strong class="text-slate-200">65%</strong> 時<strong class="text-emerald-300">完全不扣分（0 分）</strong>；介於 65%～80% 之間輕微線性扣分（0～6 分）；超過上限 <strong class="text-amber-300">80% 警戒線</strong>後加速扣分（6～28 分）。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-emerald-300">3. 壓縮率區間平衡 (最高扣 22 分)</span>
+                <span class="font-bold text-emerald-300">3. 壓縮率區間平衡 (最高扣 30 分)</span>
                 <span class="text-[10px] font-mono text-emerald-400/80">上限80% / 下限+10%</span>
               </div>
-              <p class="text-[11px] text-slate-400">當 <code class="text-slate-200">Max CR</code> 超過上限 80%，或 <code class="text-slate-200">Min CR</code> 低於 <code class="text-slate-200">下限 + 10%</code> 警戒線時才依偏離程度連續扣分；位於安全區間內則完全不扣分。</p>
+              <p class="text-[11px] text-slate-400">位於安全區間內完全不扣分；僅當 <code class="text-slate-200">Max CR</code> 超過上限 80%（最高扣 18 分）或 <code class="text-slate-200">Min CR</code> 低於 <code class="text-slate-200">下限 + 10%</code> 緩衝線（最高扣 12 分）時，才依偏離程度連續扣分。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-rose-300">4. 曲線低端外插懲罰 (扣 8～20 分)</span>
-                <span class="text-[10px] font-mono text-rose-400/80">保守防呆修正</span>
+                <span class="font-bold text-rose-300">4. 低端外插保守修正 (扣 8～20 分)</span>
+                <span class="text-[10px] font-mono text-rose-400/80">防呆低壓風險</span>
               </div>
-              <p class="text-[11px] text-slate-400">若 <code class="text-slate-200">Min CR</code> 低於規格書最低測試點，系統除依斜率保守外推估算高熱阻外，另依偏離程度額外扣 8～20 分，避免誤選低壓接觸不良的過薄墊片。</p>
+              <p class="text-[11px] text-slate-400">若 <code class="text-slate-200">Min CR</code> 低於規格書最低測試點，系統先依曲線初段斜率保守外推計算高熱阻進行評分，並依偏離程度額外扣 <strong class="text-rose-300">8～20 分</strong>，防止誤選接觸不良的過薄墊片。</p>
             </div>
           </div>
           <div class="text-[11px] text-slate-400 pt-1">
-            ※ 註：在「機構尺寸逆向最佳化」中，若不同加工深度的適配度分數相近，系統會自動加計 <code class="text-sky-300">-|Step A| × 0.25</code> 作為同分決勝權重，優先推薦 <strong class="text-slate-200">CNC 加工深度較淺（或平板 A=0）</strong> 的低成本結構方案。
+            ※ 註：在「機構尺寸逆向最佳化」中，若不同加工深度的適配度分數相近，系統會自動加計 <code class="text-sky-300">-|Step A| × 0.25</code>（跨多 Chip 方案為 <code class="text-sky-300">-Σ|Step A| × 0.15</code>）作為同分決勝權重，優先推薦 <strong class="text-slate-200">CNC 加工深度較淺（或平板 A=0）</strong> 的低成本結構方案。
           </div>
         </section>
 
@@ -1436,8 +1451,8 @@
             核心工程公式與單位換算工具
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
-            <li><strong class="text-slate-100">壓縮量 (X)</strong>：<code class="text-indigo-300">Nom Gap = B - C + E ± A</code>（下凸取 -A、上凹取 +A、平板 A=0），標稱壓縮量 <code class="text-indigo-300">Nom X = D - Nom Gap</code>。</li>
-            <li><strong class="text-slate-100">壓縮率 (CR) 分母模式</strong>：支援切換 <code class="text-emerald-300">D_actual</code>（動態實際分母：<code class="text-slate-200">Min CR = Min X / D_min</code>、<code class="text-slate-200">Max CR = Max X / D_max</code>，最貼近真實公差極值）與 <code class="text-emerald-300">D_nom</code>（標稱分母）。</li>
+            <li><strong class="text-slate-100">壓縮量 (X)</strong>：<code class="text-indigo-300">Nom Gap = B - C + E ± A</code>（下凸取 -A、上凹取 +A、平板 A=0），標稱壓縮量 <code class="text-indigo-300">Nom X = D - Nom Gap</code>；預設以 <strong>RSS</strong> 合成總疊加公差。</li>
+            <li><strong class="text-slate-100">壓縮率 (CR) 分母模式</strong>：推薦預設 <code class="text-emerald-300">D_nom</code>（標稱分母：<code class="text-slate-200">CR = X / D_nom</code>，與原廠 Datasheet 測試基準一致）；亦可切換為 <code class="text-slate-300">D_modify</code>（修正實際分母：<code class="text-slate-200">Min CR = Min X / D_min</code>、<code class="text-slate-200">Max CR = Max X / D_max</code>）。</li>
             <li><strong class="text-slate-100">曲線內插與等效熱導率 (k<sub>eff</sub>)</strong>：以 Max CR 查壓力曲線得 Max PSI；以 Min CR（最鬆狀態）查熱阻曲線得最差熱阻 R<sub>max</sub>；實際等效熱導率 <code class="text-indigo-300">k_eff = (BLT_mm × 10) / Rth_(cm²·K/W)</code>，反映含接觸熱阻的真實傳熱表現。</li>
             <li><strong class="text-slate-100">步驟 4（接觸面積與即時單位換算）</strong>：輸入晶片長寬 (L × W) 後，可即時雙向換算 <strong>PSI / kPa / kgf/cm²</strong>、由<strong>總鎖附力 (kgf / N / lbf) 反推壓力</strong>，以及 <strong>cm²·K/W / in²·°C/W / °C/W (總熱阻)</strong>，並自動同步至設計上限。</li>
           </ul>
@@ -1624,9 +1639,9 @@
     const DEFAULT_MATERIALS = [];
 
     let state = {
-      hsType: 'stepDown',
+      hsType: 'flat',
       analysisMode: 'RSS',
-      crDenomMode: 'ACTUAL',
+      crDenomMode: 'NOM',
       symTolMode: true,
       chartViewMode: 'RTH',
       keffBltMode: 'NOM',
@@ -1634,17 +1649,17 @@
       chartPsiUnit: 'PSI',
       chartRthUnit: 'cm2KW',
       dimensions: {
-        A: { nom: 0.100, pTol: 0.050, nTol: 0.050 },
+        A: { nom: 0, pTol: 0, nTol: 0 },
         B: { nom: 1.500, pTol: 0.050, nTol: 0.050 },
         C: { nom: 0.750, pTol: 0.050, nTol: 0.050 },
         D: { nom: 0, pTol: 0, nTol: 0 },
         E: { nom: 0.000, pTol: 0.000, nTol: 0.000 }
       },
       limits: {
-        minCompPct: 10,
-        maxCompPct: 70,
-        maxPsi: 80,
-        maxRth: 1.50
+        minCompPct: null,
+        maxCompPct: null,
+        maxPsi: null,
+        maxRth: null
       },
       materials: [],
       selectedMaterialId: '',
@@ -1855,8 +1870,8 @@
       const dMaxActual = Math.max(0.001, dimD.nom + dimD.pTol);
       const dNomSafe = Math.max(0.001, dimD.nom);
 
-      const denomMin = crDenomMode === 'ACTUAL' ? dMinActual : dNomSafe;
-      const denomMax = crDenomMode === 'ACTUAL' ? dMaxActual : dNomSafe;
+      const denomMin = crDenomMode === 'MODIFY' ? dMinActual : dNomSafe;
+      const denomMax = crDenomMode === 'MODIFY' ? dMaxActual : dNomSafe;
 
       const compMinPct = (minX / denomMin) * 100;
       const compNomPct = (nomX / dNomSafe) * 100;
@@ -2201,9 +2216,13 @@
           });
           document.querySelectorAll('.cr-denom-btn').forEach(b => {
             b.className = b.getAttribute('data-cr-denom') === state.crDenomMode
-              ? 'cr-denom-btn rounded font-semibold bg-emerald-600 text-white transition'
-              : 'cr-denom-btn rounded font-semibold text-slate-400 hover:text-slate-200 transition';
+              ? 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition'
+              : 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
           });
+          const crSub = document.getElementById('crDenomSubtitle');
+          if (crSub) {
+            crSub.innerText = state.crDenomMode === 'MODIFY' ? 'CR = X / D_modify' : 'CR = X / D_nom';
+          }
           ['A', 'B', 'C', 'E'].forEach(k => {
             document.getElementById(`nom${k}`).value = mech.dimensions[k].nom.toFixed(3);
             document.getElementById(`pTol${k}`).value = mech.dimensions[k].pTol.toFixed(3);
@@ -2300,12 +2319,14 @@
         rthPenalty = Math.min(40, item.effectiveRthAll * 16);
       }
 
-      // 2. 應力連續評分 (僅在超過壓力上限 80% 進入警戒區後才開始扣分，安全區內不扣分，最高扣 28 分)
+      // 2. 應力連續評分 (65% 以下不扣分；65%～80% 輕微扣分最高 6 分；超過 80% 進入警戒區後加速扣分至最高 28 分)
       let psiPenalty = 0;
       if (refLimits.maxPsi !== null && refLimits.maxPsi > 0) {
         const psiRatio = item.maxPsiAll / refLimits.maxPsi;
-        if (psiRatio > 0.80) {
-          psiPenalty = Math.min(28, ((psiRatio - 0.80) / 0.20) * 28);
+        if (psiRatio > 0.65 && psiRatio <= 0.80) {
+          psiPenalty = ((psiRatio - 0.65) / 0.15) * 6;
+        } else if (psiRatio > 0.80) {
+          psiPenalty = Math.min(28, 6 + ((psiRatio - 0.80) / 0.20) * 22);
         }
       }
 
@@ -2718,13 +2739,19 @@
         </div>
         <div class="bg-slate-950 border border-slate-800/80 rounded-lg px-3 py-2 space-y-1">
           ${stackFormulaHtml}
-          <div class="text-slate-300 text-[11px]">4. 壓縮量極值區間：Min X = ${res.nomX.toFixed(3)} - ${res.stackTolMin.toFixed(3)} = <strong class="text-slate-100">${res.minX.toFixed(3)} mm</strong> ｜ Max X = ${res.nomX.toFixed(3)} + ${res.stackTolMax.toFixed(3)} = <strong class="text-slate-100">${res.maxX.toFixed(3)} mm</strong></div>
+          <div class="text-slate-300 text-[11px]">• Min X = ${res.nomX.toFixed(3)} - ${res.stackTolMin.toFixed(3)} = <strong class="text-slate-100">${res.minX.toFixed(3)} mm</strong> ｜ Max X = ${res.nomX.toFixed(3)} + ${res.stackTolMax.toFixed(3)} = <strong class="text-slate-100">${res.maxX.toFixed(3)} mm</strong></div>
         </div>
       `;
 
-      document.getElementById('formulaCrModeTag').innerText = state.crDenomMode === 'ACTUAL' ? '動態實際分母 D_actual' : '標稱厚度分母 D_nom';
-      const dMinStr = state.crDenomMode === 'ACTUAL' ? `D_min(${res.dMinActual.toFixed(3)})` : `D_nom(${dims.D.nom.toFixed(3)})`;
-      const dMaxStr = state.crDenomMode === 'ACTUAL' ? `D_max(${res.dMaxActual.toFixed(3)})` : `D_nom(${dims.D.nom.toFixed(3)})`;
+      document.getElementById('formulaCrModeTag').innerText = state.crDenomMode === 'MODIFY'
+        ? '修正實際分母 D_modify'
+        : '標稱厚度分母 D_nom';
+      const dMinStr = state.crDenomMode === 'MODIFY'
+        ? `D_min(${res.dMinActual.toFixed(3)})`
+        : `D_nom(${dims.D.nom.toFixed(3)})`;
+      const dMaxStr = state.crDenomMode === 'MODIFY'
+        ? `D_max(${res.dMaxActual.toFixed(3)})`
+        : `D_nom(${dims.D.nom.toFixed(3)})`;
       document.getElementById('formulaCrContent').innerHTML = `
         <div class="bg-slate-950 border border-slate-800/80 rounded-lg px-3 py-2 space-y-1 text-[11px] text-slate-300">
           <div>• Min CR = Min X(${res.minX.toFixed(3)}) ÷ ${dMinStr} = <strong class="text-emerald-300">${res.compMinPct.toFixed(1)}%</strong></div>
@@ -2943,6 +2970,8 @@
         const tagEl = document.getElementById('verdictTag');
         const titleEl = document.getElementById('verdictTitle');
         const descEl = document.getElementById('verdictDesc');
+        const scoreBadgeEl = document.getElementById('verdictScoreBadge');
+        if (scoreBadgeEl) scoreBadgeEl.classList.add('hidden');
         document.getElementById('verdictCompRange').innerText = '待選料';
         banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-sky-950/40 border-sky-500/40';
         iconBg.className = 'p-2.5 rounded-lg bg-sky-500/20 text-sky-400 shrink-0';
@@ -2959,10 +2988,22 @@
       const res = evaluateMaterialStackUp(activeMat);
       lastCalcResult = res;
 
+      // 計算目前單一機構條件下的綜合適配度評分
+      const currentMechCtx = getCurrentMechanismCtx('目前機構條件');
+      const currentFit = computePadSuitabilityScore({
+        mat: activeMat,
+        minCrAll: res.compMinPct,
+        maxCrAll: res.compMaxPct,
+        maxPsiAll: res.psiMax,
+        maxRthAll: res.rthWorst,
+        effectiveRthAll: getConservativeRthForScoring(res),
+        perMech: [{ mech: currentMechCtx, evalRes: res }]
+      }, [currentMechCtx]);
+      res.suitabilityScore = currentFit.score;
+
       document.getElementById('resMinX').innerText = res.minX.toFixed(3);
       document.getElementById('resNomX').innerText = res.nomX.toFixed(3);
       document.getElementById('resMaxX').innerText = res.maxX.toFixed(3);
-
       document.getElementById('resMinCR').innerText = `${Math.round(res.compMinPct)}%`;
       document.getElementById('resNomCR').innerText = `${Math.round(res.compNomPct)}%`;
       document.getElementById('resMaxCR').innerText = `${Math.round(res.compMaxPct)}%`;
@@ -2971,7 +3012,7 @@
       if (res.isAboveCurveMax) {
         maxPsiEl.innerText = `> ${res.psiMax.toFixed(1)}*`;
         maxPsiEl.className = 'text-base font-bold text-rose-400 my-0.5';
-        maxPsiEl.title = `Max CR (${res.compMaxPct.toFixed(1)}%) 超出曲線最大測試點 (${res.psiMaxInterp.maxBound.toFixed(1)}%)，實際應力遠高於曲線端點值`;
+        maxPsiEl.title = `Max CR (${res.compMaxPct.toFixed(1)}%) 已超出規格書最大測試點 (${res.psiMaxInterp.maxBound.toFixed(1)}%)，數值為曲線端點截斷值`;
       } else {
         maxPsiEl.innerText = res.psiMax.toFixed(1);
         maxPsiEl.className = 'text-base font-bold text-amber-400 my-0.5';
@@ -3040,10 +3081,13 @@
       const tagEl = document.getElementById('verdictTag');
       const titleEl = document.getElementById('verdictTitle');
       const descEl = document.getElementById('verdictDesc');
+      const scoreBadgeEl = document.getElementById('verdictScoreBadge');
+      const scoreTextEl = document.getElementById('verdictScoreText');
 
       document.getElementById('verdictCompRange').innerText = `${Math.round(res.compMinPct)}% ~ ${Math.round(res.compMaxPct)}%`;
 
       if (res.status === 'FAIL') {
+        if (scoreBadgeEl) scoreBadgeEl.classList.add('hidden');
         banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-rose-950/40 border-rose-500/50';
         iconBg.className = 'p-2.5 rounded-lg bg-rose-500/20 text-rose-400 shrink-0';
         iconEl.setAttribute('data-lucide', 'alert-octagon');
@@ -3051,6 +3095,10 @@
         titleEl.innerText = 'FAIL - 不相容 / 超出規格';
         descEl.innerText = `✖ ${res.conciseReason}`;
       } else if (res.status === 'WARNING') {
+        if (scoreBadgeEl && scoreTextEl) {
+          scoreBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono text-xs font-bold';
+          scoreTextEl.innerText = `適配度 ${res.suitabilityScore.toFixed(1)} 分`;
+        }
         banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-amber-950/40 border-amber-500/50';
         iconBg.className = 'p-2.5 rounded-lg bg-amber-500/20 text-amber-400 shrink-0';
         iconEl.setAttribute('data-lucide', 'alert-triangle');
@@ -3058,6 +3106,10 @@
         titleEl.innerText = 'WARNING - 警告邊界';
         descEl.innerText = `⚠ ${res.conciseReason}`;
       } else {
+        if (scoreBadgeEl && scoreTextEl) {
+          scoreBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono text-xs font-bold';
+          scoreTextEl.innerText = `適配度 ${res.suitabilityScore.toFixed(1)} 分`;
+        }
         banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-emerald-950/40 border-emerald-500/40';
         iconBg.className = 'p-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0';
         iconEl.setAttribute('data-lucide', 'check-circle-2');
@@ -3167,7 +3219,8 @@
       if (lim.maxPsi !== null && lim.maxPsi !== undefined) limParts.push(`≤${lim.maxPsi} PSI`);
       if (lim.maxRth !== null && lim.maxRth !== undefined) limParts.push(`Rmax≤${lim.maxRth}`);
       const limStr = limParts.length > 0 ? ` ｜ 規格上限: [${limParts.join(', ')}]` : '';
-      return `HS: ${hsMap[ctx.hsType] || ctx.hsType} ｜ ${ctx.analysisMode} (${ctx.crDenomMode === 'ACTUAL' ? 'D_actual' : 'D_nom'}) ｜ ${aPart}B=${d.B.nom.toFixed(3)} (+${d.B.pTol.toFixed(3)}/-${d.B.nTol.toFixed(3)}) ｜ C=${d.C.nom.toFixed(3)} (+${d.C.pTol.toFixed(3)}/-${d.C.nTol.toFixed(3)}) ｜ E=${d.E.nom.toFixed(3)} (+${d.E.pTol.toFixed(3)}/-${d.E.nTol.toFixed(3)}) ｜ 標稱 Gap=${nomGap.toFixed(3)} mm${limStr}`;
+      const crModeLabel = ctx.crDenomMode === 'MODIFY' ? 'D_modify' : 'D_nom';
+      return `HS: ${hsMap[ctx.hsType] || ctx.hsType} ｜ ${ctx.analysisMode} (${crModeLabel}) ｜ ${aPart}B=${d.B.nom.toFixed(3)} (+${d.B.pTol.toFixed(3)}/-${d.B.nTol.toFixed(3)}) ｜ C=${d.C.nom.toFixed(3)} (+${d.C.pTol.toFixed(3)}/-${d.C.nTol.toFixed(3)}) ｜ E=${d.E.nom.toFixed(3)} (+${d.E.pTol.toFixed(3)}/-${d.E.nTol.toFixed(3)}) ｜ 標稱 Gap=${nomGap.toFixed(3)} mm${limStr}`;
     }
 
     function groupSnapshotsByMechanism(snapshots) {
@@ -3351,7 +3404,7 @@
           csvCell(`【${grpTitle}】`),
           csvCell(`HS結構: ${hsMap[c.hsType] || c.hsType}`),
           csvCell(`模型: ${c.analysisMode}`),
-          csvCell(`CR分母: ${c.crDenomMode === 'ACTUAL' ? 'D_actual' : 'D_nom'}`)
+          csvCell(`CR分母: ${c.crDenomMode === 'MODIFY' ? 'D_modify' : 'D_nom'}`)
         ];
         if (c.hsType !== 'flat') {
           groupMetaCells.push(csvCell(`A台階: ${d.A.nom.toFixed(3)} (+${d.A.pTol.toFixed(3)}/-${d.A.nTol.toFixed(3)})`));
@@ -3650,79 +3703,12 @@
           state.crDenomMode = btn.getAttribute('data-cr-denom');
           document.querySelectorAll('.cr-denom-btn').forEach(b => {
             b.className = b === btn
-              ? 'cr-denom-btn rounded font-semibold bg-emerald-600 text-white transition'
-              : 'cr-denom-btn rounded font-semibold text-slate-400 hover:text-slate-200 transition';
+              ? 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition'
+              : 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
           });
-          updateAll();
-        });
-      });
-
-      document.querySelectorAll('.blt-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.keffBltMode = btn.getAttribute('data-blt-mode');
-          document.querySelectorAll('.blt-mode-btn').forEach(b => {
-            b.className = b === btn
-              ? 'blt-mode-btn rounded font-semibold bg-indigo-600 text-white transition'
-              : 'blt-mode-btn rounded font-semibold text-slate-400 hover:text-slate-200 transition';
-          });
-          updateAll();
-        });
-      });
-
-      document.getElementById('toggleSymTolBtn').addEventListener('click', () => {
-        state.symTolMode = !state.symTolMode;
-        const btn = document.getElementById('toggleSymTolBtn');
-        const label = document.getElementById('symTolLabel');
-        if (state.symTolMode) {
-          btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/30 transition';
-          label.innerText = '±對稱同步';
-        } else {
-          btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 transition';
-          label.innerText = '±獨立公差';
-        }
-      });
-
-      document.getElementById('saveMechPresetBtn')?.addEventListener('click', () => {
-        const nextIdx = state.savedMechanisms.length + 1;
-        const defaultName = nextIdx === 1 ? 'Main Source' : (nextIdx === 2 ? 'Second Source' : `Source #${nextIdx}`);
-        const newPreset = getCurrentMechanismCtx(defaultName);
-        state.savedMechanisms.push(newPreset);
-        state.activeMechPresetId = newPreset.id;
-        renderMechPresetsBar();
-        showToast(`已新增「${defaultName}」（點擊標籤可隨時改名或回填修改）`, 'success');
-      });
-
-      document.getElementById('updateMechPresetBtn')?.addEventListener('click', () => {
-        const target = state.savedMechanisms.find(m => m.id === state.activeMechPresetId);
-        if (!target) return;
-        const updated = getCurrentMechanismCtx(target.name);
-        target.hsType = updated.hsType;
-        target.analysisMode = updated.analysisMode;
-        target.crDenomMode = updated.crDenomMode;
-        target.dimensions = updated.dimensions;
-        target.limits = updated.limits;
-        renderMechPresetsBar();
-        showToast(`已將最新尺寸與規格上限覆寫更新至「${target.name}」`, 'success');
-      });
-
-      document.getElementById('clearMechPresetsBtn')?.addEventListener('click', () => {
-        state.savedMechanisms = [];
-        state.activeMechPresetId = null;
-        renderMechPresetsBar();
-        showToast('已清空所有已儲存機構條件', 'info');
-      });
-
-      document.querySelectorAll('.dim-input').forEach(inp => {
-        inp.addEventListener('input', (e) => {
-          if (state.symTolMode) {
-            const id = e.target.id;
-            if (id.startsWith('pTol')) {
-              const key = id.replace('pTol', '');
-              document.getElementById(`nTol${key}`).value = e.target.value;
-            } else if (id.startsWith('nTol')) {
-              const key = id.replace('nTol', '');
-              document.getElementById(`pTol${key}`).value = e.target.value;
-            }
+          const crSub = document.getElementById('crDenomSubtitle');
+          if (crSub) {
+            crSub.innerText = state.crDenomMode === 'MODIFY' ? 'CR = X / D_modify' : 'CR = X / D_nom';
           }
           updateAll();
         });
@@ -3761,6 +3747,69 @@
       });
 
       document.getElementById('toggleFilterThickness').addEventListener('change', updateAll);
+
+      // 步驟 2 尺寸輸入框即時連動 & ±對稱公差同步
+      document.querySelectorAll('.dim-input').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const id = e.target.id;
+          if (state.symTolMode && (id.startsWith('pTol') || id.startsWith('nTol'))) {
+            const dimKey = id.slice(4); // A, B, C, D, E
+            const mirrorId = id.startsWith('pTol') ? `nTol${dimKey}` : `pTol${dimKey}`;
+            const mirrorEl = document.getElementById(mirrorId);
+            if (mirrorEl) mirrorEl.value = e.target.value;
+          }
+          updateAll();
+        });
+      });
+
+      document.getElementById('toggleSymTolBtn')?.addEventListener('click', () => {
+        state.symTolMode = !state.symTolMode;
+        const btn = document.getElementById('toggleSymTolBtn');
+        const label = document.getElementById('symTolLabel');
+        if (btn && label) {
+          if (state.symTolMode) {
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/30 transition';
+            label.innerText = '±對稱同步';
+            ['A', 'B', 'C', 'D', 'E'].forEach(k => {
+              const pEl = document.getElementById(`pTol${k}`);
+              const nEl = document.getElementById(`nTol${k}`);
+              if (pEl && nEl && pEl.value !== '') nEl.value = pEl.value;
+            });
+            updateAll();
+          } else {
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+            label.innerText = '±獨立公差';
+          }
+        }
+      });
+
+      document.getElementById('saveMechPresetBtn')?.addEventListener('click', () => {
+        const idx = state.savedMechanisms.length + 1;
+        const defaultName = idx === 1 ? 'Main Source' : (idx === 2 ? 'Second Source' : `Chip / Source #${idx}`);
+        const newPreset = getCurrentMechanismCtx(defaultName);
+        state.savedMechanisms.push(newPreset);
+        state.activeMechPresetId = newPreset.id;
+        renderMechPresetsBar();
+        showToast(`已儲存機構條件「${defaultName}」`, 'success');
+      });
+
+      document.getElementById('updateMechPresetBtn')?.addEventListener('click', () => {
+        const activeMech = state.savedMechanisms.find(m => m.id === state.activeMechPresetId);
+        if (!activeMech) return;
+        const updated = getCurrentMechanismCtx(activeMech.name);
+        updated.id = activeMech.id;
+        const idx = state.savedMechanisms.findIndex(m => m.id === activeMech.id);
+        if (idx !== -1) state.savedMechanisms[idx] = updated;
+        renderMechPresetsBar();
+        showToast(`已將目前尺寸與規格上限更新至「${activeMech.name}」`, 'success');
+      });
+
+      document.getElementById('clearMechPresetsBtn')?.addEventListener('click', () => {
+        state.savedMechanisms = [];
+        state.activeMechPresetId = null;
+        renderMechPresetsBar();
+        showToast('已清空所有儲存的機構條件', 'info');
+      });
 
       document.getElementById('addSnapshotToReportBtn').addEventListener('click', () => {
         const mat = state.selectedMaterialId ? state.materials.find(m => m.id === state.selectedMaterialId) : null;
@@ -4162,19 +4211,31 @@
       document.getElementById('exportCsvBtn').addEventListener('click', exportUnifiedComparisonCsv);
 
       document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
-        state.hsType = 'stepDown';
+        state.hsType = 'flat';
         state.analysisMode = 'RSS';
-        state.crDenomMode = 'ACTUAL';
+        state.crDenomMode = 'NOM';
         state.selectedMaterialId = '';
         state.reportSnapshots = [];
         state.mechGroupNames = {};
         state.savedMechanisms = [];
         state.activeMechPresetId = null;
+        document.querySelectorAll('.hs-type-btn').forEach(b => {
+          b.className = b.getAttribute('data-hs') === 'flat'
+            ? 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
+            : 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        });
+        document.querySelectorAll('.cr-denom-btn').forEach(b => {
+          b.className = b.getAttribute('data-cr-denom') === 'NOM'
+            ? 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition'
+            : 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+        });
+        const crSub = document.getElementById('crDenomSubtitle');
+        if (crSub) crSub.innerText = 'CR = X / D_nom';
         renderMechPresetsBar();
         updateReportCountBadge();
-        document.getElementById('nomA').value = '0.100';
-        document.getElementById('pTolA').value = '0.050';
-        document.getElementById('nTolA').value = '0.050';
+        document.getElementById('nomA').value = '';
+        document.getElementById('pTolA').value = '';
+        document.getElementById('nTolA').value = '';
         document.getElementById('nomB').value = '1.500';
         document.getElementById('pTolB').value = '0.050';
         document.getElementById('nTolB').value = '0.050';
@@ -4187,10 +4248,10 @@
         document.getElementById('nomE').value = '';
         document.getElementById('pTolE').value = '0.000';
         document.getElementById('nTolE').value = '0.000';
-        document.getElementById('limitMinComp').value = '10';
-        document.getElementById('limitMaxComp').value = '70';
-        document.getElementById('limitMaxPSI').value = '80';
-        document.getElementById('limitMaxRth').value = '1.50';
+        document.getElementById('limitMinComp').value = '';
+        document.getElementById('limitMaxComp').value = '';
+        document.getElementById('limitMaxPSI').value = '';
+        document.getElementById('limitMaxRth').value = '';
         updateAll();
         showToast('已重設為預設工程參數', 'info');
       });
