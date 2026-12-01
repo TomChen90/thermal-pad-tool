@@ -1618,6 +1618,7 @@
       const kVal = Number(raw.k ?? raw.kValue ?? 5.0) || 0;
       const vendor = String(raw.vendor || 'Custom');
       const partNumber = String(raw.partNumber || 'Unknown');
+      const parseNumOrNull = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? null : Number(v);
       return {
         id: String(raw.id || buildCleanMaterialId(vendor, partNumber, thkNom)),
         vendor,
@@ -1629,9 +1630,9 @@
         density: Number(raw.density ?? 3.0) || 0,
         hardness: String(raw.hardness ?? ''),
         curves: {
-          pressurePsi: Array.isArray(raw.curves?.pressurePsi) ? raw.curves.pressurePsi.map(Number) : [],
-          deflectionPct: Array.isArray(raw.curves?.deflectionPct) ? raw.curves.deflectionPct.map(Number) : [],
-          rthCm2KW: Array.isArray(raw.curves?.rthCm2KW) ? raw.curves.rthCm2KW.map(Number) : []
+          pressurePsi: Array.isArray(raw.curves?.pressurePsi) ? raw.curves.pressurePsi.map(parseNumOrNull) : [],
+          deflectionPct: Array.isArray(raw.curves?.deflectionPct) ? raw.curves.deflectionPct.map(parseNumOrNull) : [],
+          rthCm2KW: Array.isArray(raw.curves?.rthCm2KW) ? raw.curves.rthCm2KW.map(parseNumOrNull) : []
         }
       };
     }
@@ -1736,8 +1737,14 @@
       if (!xArr || !yArr || xArr.length === 0) {
         return { value: 0, clamped: 'none', minBound: 0, maxBound: 0, formulaText: '無曲線數據' };
       }
-      const pairs = xArr.map((x, i) => ({ x: Number(x), y: Number(yArr[i]) }))
-                        .sort((a, b) => a.x - b.x);
+      const pairs = xArr
+        .map((x, i) => ({ x, y: yArr[i] }))
+        .filter(p => p.x !== null && p.x !== undefined && p.x !== '' && p.y !== null && p.y !== undefined && p.y !== '' && !Number.isNaN(Number(p.x)) && !Number.isNaN(Number(p.y)))
+        .map(p => ({ x: Number(p.x), y: Number(p.y) }))
+        .sort((a, b) => a.x - b.x);
+      if (pairs.length === 0) {
+        return { value: 0, clamped: 'none', minBound: 0, maxBound: 0, formulaText: '無有效曲線數據' };
+      }
       const minBound = pairs[0].x;
       const maxBound = pairs[pairs.length - 1].x;
 
@@ -1809,7 +1816,7 @@
 
     function getEffectiveCompLimits(mat, rawLimits) {
       const defArr = Array.isArray(mat?.curves?.deflectionPct)
-        ? mat.curves.deflectionPct.map(Number).filter(v => !isNaN(v))
+        ? mat.curves.deflectionPct.filter(v => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v))).map(Number)
         : [];
       const curveMin = defArr.length > 0 ? Math.min(...defArr) : null;
       const curveMax = defArr.length > 0 ? Math.max(...defArr) : null;
@@ -2285,7 +2292,9 @@
       const interp = evalRes.rthWorstInterp;
       if (interp && interp.clamped === 'low' && evalRes.mat?.curves) {
         const pairs = evalRes.mat.curves.deflectionPct
-          .map((x, i) => ({ x: Number(x), y: Number(evalRes.mat.curves.rthCm2KW[i]) }))
+          .map((x, i) => ({ x, y: evalRes.mat.curves.rthCm2KW[i] }))
+          .filter(p => p.x !== null && p.x !== undefined && p.x !== '' && p.y !== null && p.y !== undefined && p.y !== '' && !Number.isNaN(Number(p.x)) && !Number.isNaN(Number(p.y)))
+          .map(p => ({ x: Number(p.x), y: Number(p.y) }))
           .sort((a, b) => a.x - b.x);
         if (pairs.length >= 2) {
           const p0 = pairs[0];
@@ -2330,7 +2339,7 @@
         }
       }
 
-      // 3. 壓縮率工作區間平衡度 (超過上限 80% 或低於下限 + 10% 警戒線才開始扣分，安全區內不扣分，最高扣 22 分)
+      // 3. 壓縮率工作區間平衡度 (超過上限 80% 最多扣 18 分、低於下限 + 10% 最多扣 12 分，安全區內不扣分，合計最高扣 30 分)
       let crPenalty = 0;
       if (effComp.maxCompPct !== null && maxCrCap > 0) {
         const crHighRatio = item.maxCrAll / maxCrCap;
@@ -2563,23 +2572,41 @@
       const xMode = state.chartXAxisMode;
       const yMode = state.chartViewMode;
 
+      const isValidNum = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
+
       const keffArr = pressurePsi.map((_, i) => {
-        const blt = dNom * (1 - (deflectionPct[i] || 0) / 100);
-        const rth = rthCm2KW[i] || 0;
-        return rth > 0 ? (blt * 10) / rth : 0;
+        if (!isValidNum(deflectionPct[i]) || !isValidNum(rthCm2KW[i])) return null;
+        const blt = dNom * (1 - Number(deflectionPct[i]) / 100);
+        const rth = Number(rthCm2KW[i]);
+        return rth > 0 ? (blt * 10) / rth : null;
       });
 
-      const getX = (i) => xMode === 'PSI' ? convertPsiValue(pressurePsi[i], psiUnit) : deflectionPct[i];
+      const getX = (i) => {
+        if (xMode === 'PSI') return isValidNum(pressurePsi[i]) ? convertPsiValue(Number(pressurePsi[i]), psiUnit) : null;
+        return isValidNum(deflectionPct[i]) ? Number(deflectionPct[i]) : null;
+      };
       const getY = (i) => {
-        if (yMode === 'RTH') return convertRthValue(rthCm2KW[i], rthUnit);
-        if (yMode === 'COMP') return deflectionPct[i];
+        if (yMode === 'RTH') return isValidNum(rthCm2KW[i]) ? convertRthValue(Number(rthCm2KW[i]), rthUnit) : null;
+        if (yMode === 'COMP') return isValidNum(deflectionPct[i]) ? Number(deflectionPct[i]) : null;
         return keffArr[i];
       };
 
-      const fullCurve = pressurePsi.map((_, i) => ({ x: getX(i), y: getY(i) })).sort((a, b) => a.x - b.x);
+      const fullCurve = pressurePsi
+        .map((_, i) => ({ x: getX(i), y: getY(i) }))
+        .filter(pt => pt.x !== null && pt.y !== null)
+        .sort((a, b) => a.x - b.x);
 
-      const curveMinCr = Math.min(...deflectionPct);
-      const curveMaxCr = Math.max(...deflectionPct);
+      const validDefForY = deflectionPct.filter((d, i) => {
+        if (!isValidNum(d)) return false;
+        if (yMode === 'RTH') return isValidNum(rthCm2KW[i]);
+        if (yMode === 'KEFF') return isValidNum(rthCm2KW[i]) && Number(rthCm2KW[i]) > 0;
+        return true;
+      }).map(Number);
+
+      const validDefAll = deflectionPct.filter(isValidNum).map(Number);
+      const activeDefBounds = validDefForY.length > 0 ? validDefForY : validDefAll;
+      const curveMinCr = activeDefBounds.length > 0 ? Math.min(...activeDefBounds) : 0;
+      const curveMaxCr = activeDefBounds.length > 0 ? Math.max(...activeDefBounds) : 100;
       const clampToCurve = (val) => Math.max(curveMinCr, Math.min(curveMaxCr, val));
 
       const minCr = clampToCurve(Math.max(0, res.compMinPct));
@@ -2587,7 +2614,7 @@
       const maxCr = clampToCurve(Math.max(0, res.compMaxPct));
 
       const opPointsCr = [minCr, nomCr, maxCr];
-      deflectionPct.forEach(d => {
+      activeDefBounds.forEach(d => {
         if (d > minCr && d < maxCr) opPointsCr.push(d);
       });
       const uniqueOpCr = Array.from(new Set(opPointsCr.map(v => Number(v.toFixed(4))))).sort((a, b) => a - b);
@@ -3520,13 +3547,16 @@
       const deflectionPct = [];
       const rthCm2KW = [];
       trs.forEach(tr => {
-        const p = parseFloat(tr.querySelector('.sku-pt-psi').value);
-        const d = parseFloat(tr.querySelector('.sku-pt-def').value);
-        const r = parseFloat(tr.querySelector('.sku-pt-rth').value);
-        if (!isNaN(p) || !isNaN(d) || !isNaN(r)) {
-          pressurePsi.push(isNaN(p) ? 0 : p);
-          deflectionPct.push(isNaN(d) ? 0 : d);
-          rthCm2KW.push(isNaN(r) ? 0 : r);
+        const pRaw = tr.querySelector('.sku-pt-psi').value.trim();
+        const dRaw = tr.querySelector('.sku-pt-def').value.trim();
+        const rRaw = tr.querySelector('.sku-pt-rth').value.trim();
+        const p = pRaw === '' ? null : parseFloat(pRaw);
+        const d = dRaw === '' ? null : parseFloat(dRaw);
+        const r = rRaw === '' ? null : parseFloat(rRaw);
+        if ((p !== null && !isNaN(p)) || (d !== null && !isNaN(d)) || (r !== null && !isNaN(r))) {
+          pressurePsi.push(p !== null && !isNaN(p) ? p : null);
+          deflectionPct.push(d !== null && !isNaN(d) ? d : null);
+          rthCm2KW.push(r !== null && !isNaN(r) ? r : null);
         }
       });
       return { pressurePsi, deflectionPct, rthCm2KW };
@@ -4720,7 +4750,8 @@
           inp.addEventListener('input', () => {
             const idx = Number(inp.getAttribute('data-idx'));
             const field = inp.getAttribute('data-field');
-            sku.curves[field][idx] = parseFloat(inp.value) || 0;
+            const raw = inp.value.trim();
+            sku.curves[field][idx] = raw === '' ? null : (Number.isNaN(parseFloat(raw)) ? null : parseFloat(raw));
             renderAiPreviewChart(sku);
           });
         });
@@ -4952,9 +4983,9 @@
             axisCalib: extracted.axisCalibration || '',
             notes: extracted.notes || '已自動完成單位標準化換算',
             curves: {
-              pressurePsi: Array.isArray(s.curves?.pressurePsi) ? s.curves.pressurePsi.map(Number) : [10, 30, 50, 80],
-              deflectionPct: Array.isArray(s.curves?.deflectionPct) ? s.curves.deflectionPct.map(Number) : [20, 40, 55, 65],
-              rthCm2KW: Array.isArray(s.curves?.rthCm2KW) ? s.curves.rthCm2KW.map(Number) : [1.3, 0.9, 0.7, 0.55]
+              pressurePsi: Array.isArray(s.curves?.pressurePsi) ? s.curves.pressurePsi.map(v => (v === null || v === undefined || v === '' ? null : Number(v))) : [10, 30, 50, 80],
+              deflectionPct: Array.isArray(s.curves?.deflectionPct) ? s.curves.deflectionPct.map(v => (v === null || v === undefined || v === '' ? null : Number(v))) : [20, 40, 55, 65],
+              rthCm2KW: Array.isArray(s.curves?.rthCm2KW) ? s.curves.rthCm2KW.map(v => (v === null || v === undefined || v === '' ? null : Number(v))) : [1.3, 0.9, 0.7, 0.55]
             }
           }));
 
