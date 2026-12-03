@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thermal Pad Analysis Tool (v4.0)</title>
+  <title>Thermal Pad Analysis Tool</title>
+  <meta name="description" content="導熱墊公差堆疊、壓縮應力與熱阻評估系統 (ME / Thermal Engineering)">
+  <meta property="og:title" content="Thermal Pad Analysis Tool">
+  <meta property="og:description" content="導熱墊公差堆疊、壓縮應力與熱阻評估系統 (ME / Thermal Engineering)">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Chart.js for Performance Curves -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Lucide Icons -->
@@ -17,8 +22,23 @@
       darkMode: 'class',
       theme: {
         extend: {
+          colors: {
+            slate: {
+              50: '#f8fafc',
+              100: '#e2e4e9',
+              200: '#cbd0d9',
+              300: '#a9b0bd',
+              400: '#858d9c',
+              500: '#646c7a',
+              600: '#49505c',
+              700: '#2d3139',
+              800: '#24272e',
+              900: '#14161a',
+              950: '#0b0c0e'
+            }
+          },
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           }
         }
@@ -26,9 +46,37 @@
     }
   </script>
   <style>
+    :root {
+      --bg: #0b0c0e;
+      --surface: #14161a;
+      --surface-raised: #1c1f24;
+      --ink: #e2e4e9;
+      --ink-muted: rgba(226, 228, 233, 0.56);
+      --ink-faint: rgba(226, 228, 233, 0.1);
+      --accent: #4f46e5;
+      --accent-glow: rgba(79, 70, 229, 0.28);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --sky: #0ea5e9;
+      --rose: #f43f5e;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
     body {
-      background-color: #020617; /* slate-950 */
-      color: #f8fafc;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .font-mono, input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+    .blueprint-grid {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(226, 228, 233, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -40,38 +88,38 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0f172a;
+      background: #14161a;
     }
     ::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: #2d3139;
       border-radius: 3px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+      background: #424752;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 bg-[#0b0c0e] text-[#e2e4e9]">
 
-  <!-- Top Navigation Header -->
-  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="bg-indigo-600/20 border border-indigo-500/30 p-2 rounded-xl text-indigo-400 shrink-0">
-          <i data-lucide="cpu" class="w-5 h-5"></i>
+  <!-- Top Navigation Header (64px) -->
+  <header class="bg-[#14161a] border-b border-white/10 shrink-0 z-30">
+    <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-8 h-8 rounded-[6px] bg-[#4f46e5] text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-950/60">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100 truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#e2e4e9] whitespace-nowrap truncate">
               Thermal Pad Analysis Tool
             </h1>
-            <span id="appVersionBadge" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">v4.0</span>
-            <button id="appUpdateAvailableBtn" type="button" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow animate-pulse transition" title="偵測到 GitHub 上有新版本，點擊立即清除快取並更新">
+            <span id="appVersionBadge" class="text-[11px] font-mono text-[#e2e4e9]/55 shrink-0">· v5.0</span>
+            <button id="appUpdateAvailableBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[6px] text-[10px] font-bold bg-amber-500 hover:bg-amber-400 text-[#0b0c0e] transition whitespace-nowrap shrink-0" title="偵測到 GitHub 上有新版本，點擊立即清除快取並更新">
               <i data-lucide="refresh-cw" class="w-3 h-3"></i>
               <span id="appUpdateVersionLabel">發現新版！點擊更新</span>
             </button>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block truncate">
+          <p class="text-[11px] text-[#e2e4e9]/55 hidden sm:block truncate">
             導熱墊公差堆疊、壓縮應力與熱阻評估系統 (ME / Thermal Engineering)
           </p>
         </div>
@@ -79,96 +127,105 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="openUserGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition" title="查看工具使用說明與工程規範">
+        <button id="openUserGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-semibold bg-[#1c1f24] hover:bg-white/10 text-amber-300 border border-white/10 transition whitespace-nowrap shrink-0" title="查看工具使用說明與工程規範">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">使用說明</span>
         </button>
-        <button id="openAiPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600/25 hover:bg-purple-600/35 text-purple-200 border border-purple-500/50 shadow-sm transition">
-          <i data-lucide="file-scan" class="w-3.5 h-3.5 text-purple-300"></i>
-          <span>AI 匯入 PDF</span>
-        </button>
-        <button id="openDbModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        <button id="openDbModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-semibold bg-[#1c1f24] hover:bg-white/10 text-[#e2e4e9] border border-white/10 transition whitespace-nowrap shrink-0">
           <i data-lucide="database" class="w-3.5 h-3.5 text-sky-400"></i>
           <span class="hidden md:inline">材料庫管理</span>
         </button>
-        <button id="openReportPreviewBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition">
+        <button id="openReportPreviewBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-semibold bg-[#1c1f24] hover:bg-white/10 text-emerald-400 border border-emerald-500/25 transition whitespace-nowrap shrink-0">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">報告預覽與比較</span>
-          <span id="reportCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-500/30 text-emerald-200 font-mono text-[10px] font-bold">0</span>
+          <span id="reportCountBadge" class="font-mono text-[11px] font-bold text-emerald-300 ml-0.5">0</span>
         </button>
-        <button id="resetDefaultsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="重設預設參數">
+        <button id="resetDefaultsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] text-xs font-semibold bg-[#1c1f24] hover:bg-white/10 text-[#e2e4e9]/75 border border-white/10 transition whitespace-nowrap shrink-0" title="重設預設參數">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-950 transition">
+        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 transition whitespace-nowrap shrink-0">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>匯出 CSV</span>
+          <span class="hidden sm:inline">匯出 CSV</span>
+        </button>
+        <button id="openAiPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[6px] text-xs font-semibold bg-[#4f46e5] hover:bg-indigo-500 text-white shadow-sm transition whitespace-nowrap shrink-0">
+          <i data-lucide="file-scan" class="w-3.5 h-3.5"></i>
+          <span>AI 匯入 PDF</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace Grid -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Main Workstation Grid: Left Sidebar + Right Content Area -->
+  <main class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[450px_1fr] overflow-y-auto lg:overflow-hidden">
 
-    <!-- Left Input & Configuration Panel (5 Cols on LG) -->
-    <div class="lg:col-span-5 space-y-5">
+    <!-- Left Input & Configuration Sidebar -->
+    <aside class="bg-[#14161a] border-b lg:border-b-0 lg:border-r border-white/10 lg:overflow-y-auto p-5 space-y-6">
 
-      <!-- Step 1: Heatsink Structure & Stack-up Analysis Model -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 text-xs flex items-center justify-center font-bold">1</span>
-            機構結構與公差分析模型
+      <!-- 01: Heatsink Structure & Stack-up Analysis Model -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-[11px] font-mono font-semibold tracking-wider text-[#e2e4e9]/60">
+            01. 機構結構與公差模型
           </h2>
+          <div class="flex items-center gap-1.5">
+            <button id="exportProjectJsonBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-semibold bg-[#1c1f24] hover:bg-white/10 text-indigo-300 border border-white/10 transition whitespace-nowrap" title="將目前機構尺寸、材料選型、功耗面積與比較快照匯出為 .json 專案檔">
+              <i data-lucide="file-down" class="w-3 h-3"></i>
+              <span>匯出專案</span>
+            </button>
+            <button id="importProjectJsonBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-semibold bg-[#1c1f24] hover:bg-white/10 text-sky-300 border border-white/10 transition whitespace-nowrap" title="載入先前匯出的 .json 專案檔並還原所有參數與比較快照">
+              <i data-lucide="file-up" class="w-3 h-3"></i>
+              <span>匯入專案</span>
+            </button>
+            <input id="importProjectJsonInput" type="file" accept=".json,application/json" class="hidden">
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-3">
+        <div class="space-y-3">
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1.5">散熱片 (HS) 結構型態</label>
-            <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-              <button type="button" data-hs="flat" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition">平板 Flat</button>
-              <button type="button" data-hs="stepDown" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">下凸 -A</button>
-              <button type="button" data-hs="stepUp" class="hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">上凹 +A</button>
+            <label class="block text-[11px] font-medium text-[#e2e4e9]/60 mb-1.5">散熱片 (HS) 結構型態</label>
+            <div class="grid grid-cols-3 gap-0.5 bg-[#1c1f24] p-0.5 rounded-[8px] border border-white/10">
+              <button type="button" data-hs="flat" class="hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap">平板 Flat</button>
+              <button type="button" data-hs="stepDown" class="hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap">下凸 -A</button>
+              <button type="button" data-hs="stepUp" class="hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap">上凹 +A</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1.5">公差疊加統計模型 <span class="text-indigo-400">(推薦 RSS)</span></label>
-              <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-                <button type="button" data-mode="WC" class="mode-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">Worst-Case</button>
-                <button type="button" data-mode="RSS" class="mode-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition" title="RSS (Root Sum Square) - 推薦預設">RSS</button>
+              <label class="block text-[11px] font-medium text-[#e2e4e9]/60 mb-1.5">公差疊加統計模型 <span class="text-indigo-400">(推薦 RSS)</span></label>
+              <div class="grid grid-cols-2 gap-0.5 bg-[#1c1f24] p-0.5 rounded-[8px] border border-white/10">
+                <button type="button" data-mode="WC" class="mode-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap">Worst-Case</button>
+                <button type="button" data-mode="RSS" class="mode-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap" title="RSS (Root Sum Square) - 推薦預設">RSS</button>
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1.5">壓縮率 (CR) 分母算法 <span class="text-emerald-400">(推薦 D_nom)</span></label>
-              <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 font-mono">
-                <button type="button" data-cr-denom="MODIFY" class="cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition" title="修正實際分母：Min X / D_min 與 Max X / D_max">D_modify</button>
-                <button type="button" data-cr-denom="NOM" class="cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition" title="標稱厚度分母：X / D_nom - 推薦預設">D_nom</button>
+              <label class="block text-[11px] font-medium text-[#e2e4e9]/60 mb-1.5">壓縮率 (CR) 分母 <span class="text-emerald-400">(推薦 D_nom)</span></label>
+              <div class="grid grid-cols-2 gap-0.5 bg-[#1c1f24] p-0.5 rounded-[8px] border border-white/10 font-mono">
+                <button type="button" data-cr-denom="MODIFY" class="cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap" title="修正實際分母：Min X / D_min 與 Max X / D_max">D_modify</button>
+                <button type="button" data-cr-denom="NOM" class="cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap" title="標稱厚度分母：X / D_nom - 推薦預設">D_nom</button>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Step 2: Dimensional Stack-Up Table (A ~ E) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+      <!-- 02: Dimensional Stack-Up Table (A ~ E) -->
+      <section class="pt-5 border-t border-white/10 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 text-xs flex items-center justify-center font-bold">2</span>
-            尺寸鏈公差輸入 (mm)
+          <h2 class="text-[11px] font-mono font-semibold tracking-wider text-[#e2e4e9]/60">
+            02. 尺寸鏈公差輸入 (mm)
           </h2>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="updateMechPresetBtn" type="button" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition" title="將目前修改後的尺寸與規格上限覆寫回正在編輯的機構條件">
+            <button id="updateMechPresetBtn" type="button" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition whitespace-nowrap" title="將目前修改後的尺寸與規格上限覆寫回正在編輯的機構條件">
               <i data-lucide="save" class="w-3 h-3"></i>
               <span id="updateMechPresetLabel">更新此條件</span>
             </button>
-            <button id="saveMechPresetBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition" title="將目前 A/B/C/E 尺寸與規格上限儲存為新的 Main / Second Source 機構條件">
+            <button id="saveMechPresetBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-semibold bg-[#1c1f24] text-sky-300 border border-white/10 hover:bg-white/10 transition whitespace-nowrap" title="將目前 A/B/C/E 尺寸與規格上限儲存為新的 Main / Second Source 機構條件">
               <i data-lucide="bookmark-plus" class="w-3 h-3"></i>
               <span id="saveMechPresetLabel">存為機構條件</span>
             </button>
-            <button id="toggleSymTolBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/30 transition" title="切換 +Tol 與 -Tol 是否自動同步為相同數值">
+            <button id="toggleSymTolBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/25 transition whitespace-nowrap" title="切換 +Tol 與 -Tol 是否自動同步為相同數值">
               <i data-lucide="link" class="w-3 h-3"></i>
               <span id="symTolLabel">±對稱同步</span>
             </button>
@@ -176,221 +233,240 @@
         </div>
 
         <!-- Saved Mechanism Presets Bar (Main / Second Source) -->
-        <div id="mechPresetsBar" class="hidden bg-slate-950/90 border border-sky-500/30 rounded-lg p-2.5 space-y-2">
+        <div id="mechPresetsBar" class="hidden bg-[#1c1f24] border border-sky-500/30 rounded-[8px] p-2.5 space-y-2">
           <div class="flex items-center justify-between text-[11px]">
             <span class="text-sky-300 font-semibold flex items-center gap-1">
               <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> 已儲存機構條件 (<span id="mechPresetCount">0</span> 組)
             </span>
-            <button id="clearMechPresetsBtn" type="button" class="text-[10px] text-slate-400 hover:text-rose-400 transition">清空全部</button>
+            <button id="clearMechPresetsBtn" type="button" class="text-[10px] text-[#e2e4e9]/55 hover:text-rose-400 transition">清空全部</button>
           </div>
           <div id="mechPresetsList" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="bg-[#1c1f24] border border-white/10 rounded-[8px] overflow-hidden">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                <th class="py-2 pr-3">項目</th>
-                <th class="py-2 px-2 w-24 text-center">標稱 (Nom)</th>
-                <th class="py-2 px-2 w-24 text-center">+Tol</th>
-                <th class="py-2 pl-2 w-24 text-center">-Tol</th>
+              <tr class="border-b border-white/10 text-[11px] font-semibold text-[#e2e4e9]/55">
+                <th class="py-2 px-2.5">項目</th>
+                <th class="py-2 px-1.5 w-20 text-center">Nom</th>
+                <th class="py-2 px-1.5 w-20 text-center">+Tol</th>
+                <th class="py-2 px-1.5 w-20 text-center">-Tol</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800/60 text-xs font-mono">
+            <tbody class="divide-y divide-white/[0.05] text-xs font-mono">
               <tr id="rowDimA" class="opacity-40">
-                <td class="py-2.5 pr-3 font-sans">
-                  <div class="font-medium text-amber-400">A: HS 台階高度</div>
-                  <div class="text-[10px] text-slate-500" id="descDimA">Flat 無台階</div>
+                <td class="py-2 px-2.5 font-sans">
+                  <div class="font-medium text-amber-400">A: HS 台階</div>
+                  <div class="text-[10px] text-[#e2e4e9]/45" id="descDimA">Flat 無台階</div>
                 </td>
-                <td class="py-2 px-1.5"><input type="number" id="nomA" value="" step="0.005" class="dim-input w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-slate-100 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 px-1.5"><input type="number" id="pTolA" value="" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 pl-1.5"><input type="number" id="nTolA" value="" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="nomA" value="" step="0.005" class="dim-input w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="pTolA" value="" step="0.005" min="0" class="dim-input tol-p w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-emerald-400 focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1 pr-2"><input type="number" id="nTolA" value="" step="0.005" min="0" class="dim-input tol-n w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-rose-400 focus:border-[#4f46e5] focus:outline-none"></td>
               </tr>
               <tr>
-                <td class="py-2.5 pr-3 font-sans">
-                  <div class="font-medium text-sky-400">B: 螺帽 / 柱高</div>
-                  <div class="text-[10px] text-slate-500">Nut / Standoff</div>
+                <td class="py-2 px-2.5 font-sans">
+                  <div class="font-medium text-sky-400">B: 柱高</div>
+                  <div class="text-[10px] text-[#e2e4e9]/45">Standoff</div>
                 </td>
-                <td class="py-2 px-1.5"><input type="number" id="nomB" value="1.500" step="0.005" class="dim-input w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-slate-100 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 px-1.5"><input type="number" id="pTolB" value="0.050" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 pl-1.5"><input type="number" id="nTolB" value="0.050" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="nomB" value="1.500" step="0.005" class="dim-input w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="pTolB" value="0.050" step="0.005" min="0" class="dim-input tol-p w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-emerald-400 focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1 pr-2"><input type="number" id="nTolB" value="0.050" step="0.005" min="0" class="dim-input tol-n w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-rose-400 focus:border-[#4f46e5] focus:outline-none"></td>
               </tr>
               <tr>
-                <td class="py-2.5 pr-3 font-sans">
-                  <div class="font-medium text-orange-400">C: 晶片總高度</div>
-                  <div class="text-[10px] text-slate-500">Chipset / Die</div>
+                <td class="py-2 px-2.5 font-sans">
+                  <div class="font-medium text-amber-300">C: 晶片總高</div>
+                  <div class="text-[10px] text-[#e2e4e9]/45">Chipset / Die</div>
                 </td>
-                <td class="py-2 px-1.5"><input type="number" id="nomC" value="0.750" step="0.005" class="dim-input w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-slate-100 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 px-1.5"><input type="number" id="pTolC" value="0.050" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 pl-1.5"><input type="number" id="nTolC" value="0.050" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="nomC" value="0.750" step="0.005" class="dim-input w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="pTolC" value="0.050" step="0.005" min="0" class="dim-input tol-p w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-emerald-400 focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1 pr-2"><input type="number" id="nTolC" value="0.050" step="0.005" min="0" class="dim-input tol-n w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-rose-400 focus:border-[#4f46e5] focus:outline-none"></td>
               </tr>
-              <tr class="bg-indigo-950/20">
-                <td class="py-2.5 pr-3 font-sans">
-                  <div class="font-medium text-indigo-300">D: Pad 原始厚度</div>
-                  <div class="text-[10px] text-slate-400">留空＝待選料</div>
+              <tr class="bg-[#4f46e5]/15">
+                <td class="py-2 px-2.5 font-sans">
+                  <div class="font-semibold text-white">D: Pad 厚度</div>
+                  <div class="text-[10px] text-indigo-200/75">留空＝待選料</div>
                 </td>
-                <td class="py-2 px-1.5"><input type="number" id="nomD" value="" placeholder="待定" step="0.005" class="dim-input w-full bg-slate-950 border border-indigo-500/50 rounded-md px-2 py-1.5 text-center text-indigo-200 font-semibold placeholder:text-slate-600 focus:border-indigo-400 focus:outline-none"></td>
-                <td class="py-2 px-1.5"><input type="number" id="pTolD" value="" placeholder="-" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 pl-1.5"><input type="number" id="nTolD" value="" placeholder="-" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="nomD" value="" placeholder="待定" step="0.005" class="dim-input w-full bg-[#14161a] border border-indigo-400/50 rounded-[6px] px-1.5 py-1 text-center text-indigo-200 font-semibold placeholder:text-[#e2e4e9]/30 focus:border-indigo-400 focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="pTolD" value="" placeholder="-" step="0.005" min="0" class="dim-input tol-p w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-emerald-400 placeholder:text-[#e2e4e9]/30 focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1 pr-2"><input type="number" id="nTolD" value="" placeholder="-" step="0.005" min="0" class="dim-input tol-n w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-rose-400 placeholder:text-[#e2e4e9]/30 focus:border-[#4f46e5] focus:outline-none"></td>
               </tr>
               <tr>
-                <td class="py-2.5 pr-3 font-sans">
-                  <div class="font-medium text-slate-300">E: 額外間隙 / 翹曲</div>
-                  <div class="text-[10px] text-slate-500">Gap / PCB Warpage</div>
+                <td class="py-2 px-2.5 font-sans">
+                  <div class="font-medium text-[#e2e4e9]/85">E: 額外間隙</div>
+                  <div class="text-[10px] text-[#e2e4e9]/45">Gap / Warpage</div>
                 </td>
-                <td class="py-2 px-1.5"><input type="number" id="nomE" value="" placeholder="0.000" step="0.005" class="dim-input w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-slate-100 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 px-1.5"><input type="number" id="pTolE" value="0.000" step="0.005" min="0" class="dim-input tol-p w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-emerald-400 focus:border-indigo-500 focus:outline-none"></td>
-                <td class="py-2 pl-1.5"><input type="number" id="nTolE" value="0.000" step="0.005" min="0" class="dim-input tol-n w-full bg-slate-950 border border-slate-700 rounded-md px-2 py-1.5 text-center text-rose-400 focus:border-indigo-500 focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="nomE" value="" placeholder="0.000" step="0.005" class="dim-input w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-[#e2e4e9] placeholder:text-[#e2e4e9]/30 focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1"><input type="number" id="pTolE" value="0.000" step="0.005" min="0" class="dim-input tol-p w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-emerald-400 focus:border-[#4f46e5] focus:outline-none"></td>
+                <td class="py-1.5 px-1 pr-2"><input type="number" id="nTolE" value="0.000" step="0.005" min="0" class="dim-input tol-n w-full bg-[#14161a] border border-white/10 rounded-[6px] px-1.5 py-1 text-center text-rose-400 focus:border-[#4f46e5] focus:outline-none"></td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <!-- Engineering Threshold Limits -->
-        <div class="pt-2.5 border-t border-slate-800/80">
+        <div class="pt-1">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-medium text-slate-300">設計規格上下限（隨機構條件一併儲存，留空自動套用各 PAD 曲線範圍）</span>
+            <span class="text-[11px] font-medium text-[#e2e4e9]/60">設計規格上下限（留空自動套用曲線範圍）</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">壓縮率下限 (%)</label>
-              <input type="number" id="limitMinComp" value="" min="0" max="95" placeholder="自動(曲線)" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none">
+              <label class="block text-[10px] text-[#e2e4e9]/50 mb-1">壓縮率下限 (%)</label>
+              <input type="number" id="limitMinComp" value="" min="0" max="95" placeholder="自動" class="w-full bg-[#1c1f24] border border-white/10 rounded-[6px] px-2 py-1 text-xs font-mono text-center text-[#e2e4e9] placeholder:text-[#e2e4e9]/35 focus:border-[#4f46e5] focus:outline-none">
             </div>
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">壓縮率上限 (%)</label>
-              <input type="number" id="limitMaxComp" value="" min="1" max="99" placeholder="自動(曲線)" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none">
+              <label class="block text-[10px] text-[#e2e4e9]/50 mb-1">壓縮率上限 (%)</label>
+              <input type="number" id="limitMaxComp" value="" min="1" max="99" placeholder="自動" class="w-full bg-[#1c1f24] border border-white/10 rounded-[6px] px-2 py-1 text-xs font-mono text-center text-[#e2e4e9] placeholder:text-[#e2e4e9]/35 focus:border-[#4f46e5] focus:outline-none">
             </div>
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">壓力上限 (psi)</label>
-              <input type="number" id="limitMaxPSI" value="" min="1" max="1000" placeholder="不限" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none">
+              <label class="block text-[10px] text-[#e2e4e9]/50 mb-1">壓力上限 (psi)</label>
+              <input type="number" id="limitMaxPSI" value="" min="1" max="1000" placeholder="不限" class="w-full bg-[#1c1f24] border border-white/10 rounded-[6px] px-2 py-1 text-xs font-mono text-center text-[#e2e4e9] placeholder:text-[#e2e4e9]/30 focus:border-[#4f46e5] focus:outline-none">
             </div>
             <div>
-              <label class="block text-[10px] text-slate-400 mb-1">熱阻上限 (Rmax)</label>
-              <input type="number" id="limitMaxRth" value="" step="0.05" min="0.01" placeholder="不限" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-center text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none">
+              <label class="block text-[10px] text-[#e2e4e9]/50 mb-1">熱阻上限 (Rmax)</label>
+              <input type="number" id="limitMaxRth" value="" step="0.05" min="0.01" placeholder="不限" class="w-full bg-[#1c1f24] border border-white/10 rounded-[6px] px-2 py-1 text-xs font-mono text-center text-[#e2e4e9] placeholder:text-[#e2e4e9]/30 focus:border-[#4f46e5] focus:outline-none">
             </div>
           </div>
         </div>
 
-        <!-- Inverse Stack-up Optimization Trigger Banner (v4.0 New Feature) -->
-        <div class="pt-2.5 border-t border-slate-800/80">
-          <button id="openMechOptModalBtn" type="button" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600/25 via-sky-600/25 to-emerald-600/25 hover:from-indigo-600/35 hover:via-sky-600/35 hover:to-emerald-600/35 text-sky-200 border border-sky-500/40 shadow-sm flex items-center justify-between gap-2 transition group">
-            <span class="flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 font-mono text-[10px] font-bold">v4.0 NEW</span>
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-300"></i>
-              <span>機構尺寸最佳化（自動反推 Nut B / HS Step A）</span>
-            </span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-sky-300 group-hover:translate-x-0.5 transition-transform"></i>
-          </button>
-        </div>
-      </div>
+        <!-- Inverse Stack-up Optimization Trigger -->
+        <button id="openMechOptModalBtn" type="button" class="w-full py-2 px-3 rounded-[6px] text-xs font-semibold bg-[#1c1f24] hover:bg-white/10 text-sky-300 border border-sky-500/30 flex items-center justify-between gap-2 transition group">
+          <span class="flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>機構尺寸最佳化（反推 Nut B / HS Step A）</span>
+          </span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-sky-400 group-hover:translate-x-0.5 transition-transform"></i>
+        </button>
+      </section>
 
-      <!-- Step 3: Thermal Pad Material Selection -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+      <!-- 03: Thermal Pad Material Selection -->
+      <section class="pt-5 border-t border-white/10 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 text-xs flex items-center justify-center font-bold">3</span>
-            Thermal Pad 材料選型
+          <h2 class="text-[11px] font-mono font-semibold tracking-wider text-[#e2e4e9]/60">
+            03. Thermal Pad 材料選型
           </h2>
-          <div class="flex items-center gap-1.5">
-            <button id="openAutoSearchBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 transition">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>自動搜尋通過 PAD</span>
-            </button>
-            <button id="addSnapshotToReportBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition" title="將目前機構尺寸 (A~E) 與所選 PAD 凍結為一筆方案快照加入比較報告">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-              <span>加入報告</span>
-            </button>
-          </div>
+          <button id="addSnapshotToReportBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-semibold bg-[#4f46e5] hover:bg-indigo-500 text-white transition whitespace-nowrap" title="將目前機構尺寸 (A~E) 與所選 PAD 凍結為一筆方案快照加入比較報告">
+            <i data-lucide="plus-circle" class="w-3 h-3"></i>
+            <span>加入報告</span>
+          </button>
         </div>
 
         <div class="flex items-center justify-between">
-          <label class="block text-xs text-slate-400">選擇導熱墊料號</label>
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer select-none">
-            <input type="checkbox" id="toggleFilterThickness" checked class="rounded border-slate-700 bg-slate-950 text-indigo-500 focus:ring-indigo-500">
+          <label class="block text-[11px] text-[#e2e4e9]/60">選擇導熱墊料號</label>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-[#e2e4e9]/60 cursor-pointer select-none">
+            <input type="checkbox" id="toggleFilterThickness" checked class="rounded border-white/20 bg-[#1c1f24] text-[#4f46e5] focus:ring-[#4f46e5]">
             <span>過濾相同厚度 (<span id="targetThicknessBadge">全部</span>)</span>
           </label>
         </div>
 
         <div>
-          <select id="materialSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-medium text-slate-100 focus:border-indigo-500 focus:outline-none">
+          <select id="materialSelect" class="w-full bg-[#1c1f24] border border-white/10 rounded-[6px] px-3 py-2 text-xs font-mono text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none">
           </select>
         </div>
 
-        <!-- Material Quick Spec Card -->
-        <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 text-center">
+        <!-- Material Quick Spec Strip -->
+        <div class="grid grid-cols-3 gap-2 bg-[#1c1f24] p-2.5 rounded-[8px] border border-white/10 text-center">
           <div>
-            <div class="text-[10px] text-slate-500">熱導率</div>
-            <div class="text-xs font-bold font-mono text-indigo-400" id="matSpecK">6.3 W/m·K</div>
+            <div class="text-[10px] text-[#e2e4e9]/50">熱導率</div>
+            <div class="text-xs font-bold font-mono text-indigo-400" id="matSpecK">-</div>
           </div>
-          <div class="border-x border-slate-800">
-            <div class="text-[10px] text-slate-500">硬度</div>
-            <div class="text-xs font-bold font-mono text-slate-200" id="matSpecHardness">13 Asker C</div>
+          <div class="border-x border-white/10">
+            <div class="text-[10px] text-[#e2e4e9]/50">硬度</div>
+            <div class="text-xs font-bold font-mono text-[#e2e4e9]" id="matSpecHardness">-</div>
           </div>
           <div>
-            <div class="text-[10px] text-slate-500">密度</div>
-            <div class="text-xs font-bold font-mono text-slate-200" id="matSpecDensity">3.3 g/cc</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 4: Chip / Pad Area + Unit Converters (Tabbed: Pressure & Thermal Resistance) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
-        <!-- Chip / Pad Contact Area (Global Geometry Parameter) -->
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 space-y-2">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-slate-300 font-medium flex items-center gap-1">
-              <i data-lucide="maximize" class="w-3 h-3 text-indigo-400"></i> 晶片 / Pad 接觸面積
-            </span>
-            <span id="convAreaDisplay" class="font-mono text-indigo-300 text-[10px]">400 mm² (4.00 cm² / 0.62 in²)</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5 font-mono">
-            <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-700/80 rounded-md px-2.5 py-1.5">
-              <span class="text-[11px] text-slate-400 font-sans shrink-0">長 L (mm)</span>
-              <input type="number" id="convLen" value="20" step="1" min="0.1" class="w-16 bg-slate-950 border border-slate-700/80 rounded px-1.5 py-0.5 text-xs text-center text-slate-100 font-semibold focus:border-indigo-500 focus:outline-none">
-            </div>
-            <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-700/80 rounded-md px-2.5 py-1.5">
-              <span class="text-[11px] text-slate-400 font-sans shrink-0">寬 W (mm)</span>
-              <input type="number" id="convWid" value="20" step="1" min="0.1" class="w-16 bg-slate-950 border border-slate-700/80 rounded px-1.5 py-0.5 text-xs text-center text-slate-100 font-semibold focus:border-indigo-500 focus:outline-none">
-            </div>
+            <div class="text-[10px] text-[#e2e4e9]/50">密度</div>
+            <div class="text-xs font-bold font-mono text-[#e2e4e9]" id="matSpecDensity">-</div>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-          <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-            <button id="tabConvPsi" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-600/80 text-white transition flex items-center gap-1">
+        <button id="openAutoSearchBtn" type="button" class="w-full py-2.5 px-3 rounded-[6px] text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>自動搜尋通過 PAD</span>
+        </button>
+      </section>
+
+      <!-- 04: Chip / Pad Area, Power & Unit Converters -->
+      <section class="pt-5 border-t border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-mono font-semibold tracking-wider text-[#e2e4e9]/60">
+            04. 面積、功耗與單位換算
+          </h2>
+          <span id="convAreaDisplay" class="font-mono text-indigo-300 text-[10px]">400 mm² (4.00 cm²)</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 font-mono tabular-nums">
+          <div class="bg-[#1c1f24] border border-white/10 rounded-[6px] p-1.5">
+            <label for="convLen" class="block text-[10px] text-[#e2e4e9]/55 mb-0.5 font-sans">長 L (mm)</label>
+            <input type="number" id="convLen" value="20" step="1" min="0.1" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-[#e2e4e9] font-semibold focus:border-[#4f46e5] focus:outline-none">
+          </div>
+          <div class="bg-[#1c1f24] border border-white/10 rounded-[6px] p-1.5">
+            <label for="convWid" class="block text-[10px] text-[#e2e4e9]/55 mb-0.5 font-sans">寬 W (mm)</label>
+            <input type="number" id="convWid" value="20" step="1" min="0.1" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-[#e2e4e9] font-semibold focus:border-[#4f46e5] focus:outline-none">
+          </div>
+          <div class="bg-[#1c1f24] border border-rose-500/30 rounded-[6px] p-1.5">
+            <label for="convPowerW" class="block text-[10px] text-rose-300 mb-0.5 font-sans font-semibold">功耗 P (W)</label>
+            <input type="number" id="convPowerW" value="30" step="1" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-rose-300 font-bold focus:border-rose-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Power & Delta-T Thermal Rise Live Summary -->
+        <div class="bg-[#1c1f24] border border-white/10 rounded-[8px] p-2.5 space-y-1.5 font-mono tabular-nums">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">熱通量 q</div>
+              <div class="text-xs font-bold text-amber-300 mt-0.5" id="convHeatFluxVal">7.50 W/cm²</div>
+            </div>
+            <div class="border-x border-white/10">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Nom 溫升 ΔT</div>
+              <div class="text-xs font-bold text-sky-300 mt-0.5" id="convDeltaTNomVal">-</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">最差 ΔT<sub>max</sub></div>
+              <div class="text-xs font-bold text-rose-300 mt-0.5" id="convDeltaTMaxVal">-</div>
+            </div>
+          </div>
+          <div id="convRthTotalSummary" class="text-[10px] text-[#e2e4e9]/55 text-center border-t border-white/[0.06] pt-1">
+            總熱阻 R<sub>tot</sub>: 待選料
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-0.5 bg-[#1c1f24] p-0.5 rounded-[8px] border border-white/10">
+            <button id="tabConvPsi" type="button" class="px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-amber-600/80 text-white transition flex items-center gap-1 whitespace-nowrap">
               <i data-lucide="gauge" class="w-3 h-3"></i> 壓力換算
             </button>
-            <button id="tabConvRth" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1">
+            <button id="tabConvRth" type="button" class="px-2.5 py-1 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition flex items-center gap-1 whitespace-nowrap">
               <i data-lucide="thermometer" class="w-3 h-3"></i> 熱阻換算
             </button>
           </div>
-          <span id="convSyncBadge" class="text-[10px] font-medium text-amber-400 bg-amber-950/60 border border-amber-700/50 px-2 py-0.5 rounded-full flex items-center gap-1 whitespace-nowrap">
-            <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> 自動同步上限
-          </span>
+          <button id="convSyncBadge" type="button" class="px-2 py-1 rounded-[6px] text-[10px] font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 flex items-center gap-1 whitespace-nowrap transition" title="點擊切換：換算數值是否自動同步覆寫第 02 區規格上限">
+            <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
+            <span id="convSyncBadgeText">自動同步壓力上限</span>
+          </button>
         </div>
 
         <!-- Tab 1: Pressure & Force Converter -->
-        <div id="panelConvPsi" class="space-y-2.5">
+        <div id="panelConvPsi" class="space-y-2">
           <div class="grid grid-cols-3 gap-1.5 font-mono">
-            <div class="bg-slate-950 p-1.5 rounded-lg border border-amber-500/30">
+            <div class="bg-[#1c1f24] p-1.5 rounded-[6px] border border-amber-500/30">
               <label class="block text-[10px] text-amber-400 mb-0.5 font-sans font-semibold">PSI</label>
-              <input type="number" id="convPsi" value="80" step="1" min="0" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-center text-amber-300 font-bold focus:border-amber-500 focus:outline-none">
+              <input type="number" id="convPsi" value="80" step="1" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-amber-300 font-bold focus:border-amber-500 focus:outline-none">
             </div>
-            <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800">
-              <label class="block text-[10px] text-slate-400 mb-0.5 font-sans">kPa</label>
-              <input type="number" id="convKpa" value="551.6" step="1" min="0" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-center text-slate-200 focus:border-indigo-500 focus:outline-none">
+            <div class="bg-[#1c1f24] p-1.5 rounded-[6px] border border-white/10">
+              <label class="block text-[10px] text-[#e2e4e9]/55 mb-0.5 font-sans">kPa</label>
+              <input type="number" id="convKpa" value="551.6" step="1" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none">
             </div>
-            <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800">
-              <label class="block text-[10px] text-slate-400 mb-0.5 font-sans">kgf/cm²</label>
-              <input type="number" id="convKgfCm2" value="5.62" step="0.1" min="0" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-center text-slate-200 focus:border-indigo-500 focus:outline-none">
+            <div class="bg-[#1c1f24] p-1.5 rounded-[6px] border border-white/10">
+              <label class="block text-[10px] text-[#e2e4e9]/55 mb-0.5 font-sans">kgf/cm²</label>
+              <input type="number" id="convKgfCm2" value="5.62" step="0.1" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none">
             </div>
           </div>
 
-          <div class="bg-slate-950/90 border border-slate-800/80 rounded-lg p-2.5 flex items-center justify-between gap-2 font-mono">
-            <span class="text-[11px] text-slate-400 font-sans shrink-0">依總鎖附力反推壓力：</span>
+          <div class="bg-[#1c1f24] border border-white/10 rounded-[6px] p-2 flex items-center justify-between gap-2 font-mono">
+            <span class="text-[11px] text-[#e2e4e9]/60 font-sans shrink-0">總鎖附力反推：</span>
             <div class="flex items-center gap-1.5">
-              <input type="number" id="convForceVal" value="22.5" step="0.5" min="0" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-center text-emerald-300 font-semibold focus:border-emerald-500 focus:outline-none">
-              <select id="convForceUnit" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+              <input type="number" id="convForceVal" value="22.5" step="0.5" min="0" class="w-16 bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-emerald-300 font-semibold focus:border-emerald-500 focus:outline-none">
+              <select id="convForceUnit" class="bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none">
                 <option value="kgf" selected>kgf</option>
                 <option value="N">N</option>
                 <option value="lbf">lbf</option>
@@ -400,102 +476,96 @@
         </div>
 
         <!-- Tab 2: Thermal Resistance Unit Converter -->
-        <div id="panelConvRth" class="hidden space-y-2.5">
+        <div id="panelConvRth" class="hidden space-y-2">
           <div class="grid grid-cols-3 gap-1.5 font-mono">
-            <div class="bg-slate-950 p-1.5 rounded-lg border border-sky-500/30">
+            <div class="bg-[#1c1f24] p-1.5 rounded-[6px] border border-sky-500/30">
               <label class="block text-[10px] text-sky-400 mb-0.5 font-sans font-semibold">cm²·K/W</label>
-              <input type="number" id="convRthCm2" value="1.50" step="0.05" min="0" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-center text-sky-300 font-bold focus:border-sky-500 focus:outline-none">
+              <input type="number" id="convRthCm2" value="1.50" step="0.05" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-sky-300 font-bold focus:border-sky-500 focus:outline-none">
             </div>
-            <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800">
-              <label class="block text-[10px] text-slate-400 mb-0.5 font-sans">in²·°C/W</label>
-              <input type="number" id="convRthIn2" value="0.233" step="0.01" min="0" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-center text-slate-200 focus:border-indigo-500 focus:outline-none">
+            <div class="bg-[#1c1f24] p-1.5 rounded-[6px] border border-white/10">
+              <label class="block text-[10px] text-[#e2e4e9]/55 mb-0.5 font-sans">in²·°C/W</label>
+              <input type="number" id="convRthIn2" value="0.233" step="0.01" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-[#e2e4e9] focus:border-[#4f46e5] focus:outline-none">
             </div>
-            <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800">
-              <label class="block text-[10px] text-slate-400 mb-0.5 font-sans">°C/W (總熱阻)</label>
-              <input type="number" id="convRthTotal" value="0.375" step="0.01" min="0" class="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-xs text-center text-emerald-300 focus:border-emerald-500 focus:outline-none">
+            <div class="bg-[#1c1f24] p-1.5 rounded-[6px] border border-white/10">
+              <label class="block text-[10px] text-[#e2e4e9]/55 mb-0.5 font-sans">°C/W</label>
+              <input type="number" id="convRthTotal" value="0.375" step="0.01" min="0" class="w-full bg-[#14161a] border border-white/10 rounded px-1.5 py-1 text-xs text-center text-emerald-300 focus:border-emerald-500 focus:outline-none">
             </div>
           </div>
-          <div class="bg-slate-950/90 border border-slate-800/80 rounded-lg px-2.5 py-2 text-[10px] text-slate-400 flex items-center justify-between font-mono">
+          <div class="bg-[#1c1f24] border border-white/10 rounded-[6px] px-2.5 py-1.5 text-[10px] text-[#e2e4e9]/55 flex items-center justify-between font-mono">
             <span>1 in²·°C/W = 6.4516 cm²·K/W</span>
-            <span id="convRthAreaNote" class="text-slate-500">總熱阻 = 面積熱阻 ÷ 4.00 cm²</span>
+            <span id="convRthAreaNote">÷ 4.00 cm²</span>
           </div>
         </div>
-      </div>
+      </section>
+    </aside>
 
-    </div>
+    <!-- Right Visualization & Analysis Dashboard Content Area -->
+    <div class="bg-[#0b0c0e] lg:overflow-y-auto p-5 sm:p-6 space-y-5">
 
-    <!-- Right Visualization & Analysis Dashboard Panel (7 Cols on LG) -->
-    <div class="lg:col-span-7 space-y-5">
-
-      <!-- Verdict Status Banner -->
-      <div id="verdictBanner" class="rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-emerald-950/40 border-emerald-500/40">
-        <div class="flex items-center gap-3.5">
-          <div id="verdictIconBg" class="p-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0">
-            <i id="verdictIcon" data-lucide="check-circle-2" class="w-6 h-6"></i>
+      <!-- Verdict Status Banner (Variation 5 Hero Score Ring + Verdict) -->
+      <div id="verdictBanner" class="rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-[#4f46e5]/30">
+        <div class="flex items-center gap-4 min-w-0">
+          <!-- Circular Score / Status Ring -->
+          <div id="verdictIconBg" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-[#4f46e5] bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-[#4f46e5]">
+            <i id="verdictIcon" data-lucide="info" class="w-6 h-6"></i>
+            <span id="verdictScoreBadge" class="hidden font-mono text-base font-bold leading-none">
+              <span id="verdictScoreText">--</span>
+            </span>
           </div>
-          <div>
-            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400" id="verdictTag">選型評估結果 (VERDICT)</div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <div class="text-base sm:text-lg font-bold text-slate-100" id="verdictTitle">PASS - 設計安全</div>
-              <span id="verdictScoreBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold" title="依熱阻裕度、應力保護、壓縮率平衡度計算之綜合適配度評分 (1~99分)">
-                <i data-lucide="award" class="w-3.5 h-3.5"></i>
-                <span id="verdictScoreText">適配度 -- 分</span>
-              </span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5" id="verdictDesc">所有幾何與熱傳壓力指標均符合工程標準規範（安全餘裕 &gt; 20%）。</p>
+          <div class="min-w-0">
+            <div class="text-[11px] font-mono font-bold tracking-wider text-[#4f46e5]" id="verdictTag">選型評估結果</div>
+            <div class="text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5 tabular-nums" id="verdictTitle">PASS - 設計安全</div>
+            <p class="text-xs text-[#e2e4e9]/65 mt-1 leading-relaxed" id="verdictDesc">所有幾何與熱傳壓力指標均符合工程標準規範（安全餘裕 &gt; 20%）。</p>
           </div>
         </div>
-        <div class="hidden sm:block text-right font-mono shrink-0">
-          <div class="text-[11px] text-slate-400">Compression Ratio Range</div>
-          <div class="text-base font-bold text-slate-100" id="verdictCompRange">21% ~ 46%</div>
+        <div class="hidden sm:flex flex-col items-end gap-1.5 font-mono shrink-0">
+          <span id="verdictStatusPill" class="px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-emerald-500 text-white">PASS</span>
+          <div class="text-[10px] text-[#e2e4e9]/55 mt-0.5">壓縮率 CR 範圍</div>
+          <div class="text-sm sm:text-base font-bold text-[#e2e4e9] tabular-nums whitespace-nowrap" id="verdictCompRange">Min 21% · Nom 35% · Max 46%</div>
         </div>
       </div>
 
       <!-- Dynamic Mechanical Stack-up SVG Blueprint -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h3 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
-            即時動態 Stack-up 幾何剖面圖 (Dynamic SVG Profile)
+      <div class="blueprint-grid rounded-[12px] border border-white/10 overflow-hidden relative">
+        <div class="px-4 py-2.5 border-b border-white/10 bg-[#14161a]/80 flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-xs font-mono font-semibold text-[#e2e4e9]/75 flex items-center gap-2">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-[#4f46e5]"></i>
+            動態 Stack-up 幾何剖面圖
           </h3>
-          <span class="text-xs font-mono text-slate-400 bg-slate-950 px-2.5 py-1 rounded border border-slate-800">
-            Nominal Deflection (X): <strong id="svgNomDeflectionBadge" class="text-indigo-400">0.350 mm</strong>
+          <span class="text-[11px] font-mono text-[#e2e4e9]/60">
+            Nominal Deflection (X): <strong id="svgNomDeflectionBadge" class="text-[#e2e4e9]">0.350 mm</strong>
           </span>
         </div>
 
-        <div class="w-full bg-slate-950 rounded-lg border border-slate-800/80 overflow-hidden">
-          <svg id="stackupSvg" viewBox="0 0 600 240" class="w-full h-56 sm:h-64 block select-none">
+        <div class="w-full p-2">
+          <svg id="stackupSvg" viewBox="0 0 600 240" class="w-full h-52 sm:h-60 block select-none">
             <defs>
-              <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6"/>
-              </pattern>
               <pattern id="padHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
                 <line x1="0" y1="0" x2="0" y2="8" stroke="#10b981" stroke-width="2" stroke-opacity="0.35" />
               </pattern>
             </defs>
-            <rect width="600" height="240" fill="url(#gridPattern)" />
 
             <!-- Motherboard Base -->
-            <rect x="60" y="205" width="480" height="14" rx="2" fill="#15803d" stroke="#22c55e" stroke-width="1"/>
+            <rect x="60" y="205" width="480" height="14" rx="2" fill="#153e2a" stroke="#22c55e" stroke-width="1"/>
             <text x="300" y="215" fill="#bbf7d0" font-size="10" font-family="JetBrains Mono" font-weight="bold" text-anchor="middle">MOTHERBOARD (MB)</text>
 
             <!-- Left & Right Nuts / Standoffs (Dimension B) -->
-            <rect id="svgNutLeft" x="130" y="105" width="46" height="100" rx="2" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+            <rect id="svgNutLeft" x="130" y="105" width="46" height="100" rx="2" fill="#2d3139" stroke="#64748b" stroke-width="1.2"/>
             <text id="svgNutLabel" x="153" y="160" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Nut (B)</text>
-            <rect id="svgNutRight" x="424" y="105" width="46" height="100" rx="2" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+            <rect id="svgNutRight" x="424" y="105" width="46" height="100" rx="2" fill="#2d3139" stroke="#64748b" stroke-width="1.2"/>
 
             <!-- Chipset / Die (Dimension C) -->
-            <rect id="svgChip" x="235" y="155" width="130" height="50" rx="2" fill="#d97706" stroke="#f59e0b" stroke-width="1.2"/>
+            <rect id="svgChip" x="235" y="155" width="130" height="50" rx="2" fill="#92400e" stroke="#f59e0b" stroke-width="1.2"/>
             <text id="svgChipLabel" x="300" y="184" fill="#fef3c7" font-size="11" font-family="JetBrains Mono" font-weight="bold" text-anchor="middle">Chipset (C)</text>
 
             <!-- Thermal Pad (Uncompressed ghost outline + Compressed active zone) -->
-            <rect id="svgPadGhost" x="235" y="95" width="130" height="60" fill="none" stroke="#6366f1" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
-            <rect id="svgPadCompressed" x="235" y="113" width="130" height="42" fill="#059669" fill-opacity="0.35" stroke="#10b981" stroke-width="1.5"/>
+            <rect id="svgPadGhost" x="235" y="95" width="130" height="60" fill="none" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4 3" opacity="0.75"/>
+            <rect id="svgPadCompressed" x="235" y="113" width="130" height="42" fill="#059669" fill-opacity="0.32" stroke="#10b981" stroke-width="1.5"/>
             <rect id="svgPadHatchOverlay" x="235" y="113" width="130" height="42" fill="url(#padHatch)"/>
             <text id="svgPadLabel" x="300" y="138" fill="#a7f3d0" font-size="10" font-family="JetBrains Mono" font-weight="bold" text-anchor="middle">Compressed (X=0.35mm)</text>
 
             <!-- Heatsink Profile (Flat / Step-Down / Step-Up) -->
-            <path id="svgHeatsinkPath" d="M 110 60 L 490 60 L 490 105 L 365 105 L 365 113 L 235 113 L 235 105 L 110 105 Z" fill="#78350f" fill-opacity="0.85" stroke="#d97706" stroke-width="1.5"/>
+            <path id="svgHeatsinkPath" d="M 110 60 L 490 60 L 490 105 L 365 105 L 365 113 L 235 113 L 235 105 L 110 105 Z" fill="#4b2e1e" fill-opacity="0.9" stroke="#f59e0b" stroke-width="1.5"/>
             <text id="svgHsLabel" x="300" y="86" fill="#fde68a" font-size="13" font-family="JetBrains Mono" font-weight="bold" text-anchor="middle">Heatsink (HS)</text>
 
             <!-- Step Dimension Callout Indicator -->
@@ -507,163 +577,151 @@
         </div>
       </div>
 
-      <!-- Key Metrics Summary Cards (2x2 Balanced Grid) -->
+      <!-- Key Metrics Summary Grid (2x2) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <!-- Card 1: Compression X -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="ruler" class="w-3.5 h-3.5 text-indigo-400"></i> 壓縮量 X (mm)
-              </div>
-              <button id="toggleFormulaXBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[11px] font-medium transition whitespace-nowrap">
-                <span>公式</span>
-                <i data-lucide="help-circle" class="w-3 h-3"></i>
-              </button>
+        <div class="bg-[#14161a] border border-white/10 rounded-[12px] p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-mono text-[#e2e4e9]/60 flex items-center gap-2 whitespace-nowrap">
+              <span>COMPRESSION X (mm)</span>
+              <span class="text-[#e2e4e9]/30">·</span>
+              <span class="text-[#e2e4e9]/50">D - Gap</span>
             </div>
-            <div class="h-7 flex items-center justify-center bg-slate-950 rounded-lg border border-slate-800/80 text-[11px] font-mono text-slate-400">
-              X = D - Gap
-            </div>
+            <button id="toggleFormulaXBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1c1f24] hover:bg-white/10 border border-white/10 text-[#e2e4e9]/75 text-[11px] font-medium transition whitespace-nowrap">
+              <span>公式</span>
+              <i data-lucide="help-circle" class="w-3 h-3"></i>
+            </button>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 text-center font-mono flex-1">
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center">
-              <div class="text-[10px] text-slate-500">Min X</div>
-              <div class="text-sm font-bold text-slate-200 mt-0.5" id="resMinX">0.220</div>
+          <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+            <div class="bg-[#1c1f24] px-2.5 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Min</div>
+              <div class="text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMinX">0.220</div>
             </div>
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-indigo-500/30 flex flex-col justify-center">
-              <div class="text-[10px] text-indigo-400">Nom X</div>
-              <div class="text-sm font-bold text-indigo-300 mt-0.5" id="resNomX">0.350</div>
+            <div class="bg-sky-500/10 px-2.5 py-2 rounded-[8px] border border-sky-500/30">
+              <div class="text-[10px] text-sky-300 font-sans font-semibold">Nom</div>
+              <div class="text-lg font-bold text-sky-400 mt-0.5" id="resNomX">0.350</div>
             </div>
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center">
-              <div class="text-[10px] text-slate-500">Max X</div>
-              <div class="text-sm font-bold text-slate-200 mt-0.5" id="resMaxX">0.480</div>
+            <div class="bg-[#1c1f24] px-2.5 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Max</div>
+              <div class="text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMaxX">0.480</div>
             </div>
           </div>
         </div>
 
         <!-- Card 2: Compression Ratio (%) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="minimize-2" class="w-3.5 h-3.5 text-emerald-400"></i> Pad 壓縮率 (%)
-              </div>
-              <button id="toggleFormulaCrBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium transition whitespace-nowrap">
-                <span>公式</span>
-                <i data-lucide="help-circle" class="w-3 h-3"></i>
-              </button>
+        <div class="bg-[#14161a] border border-white/10 rounded-[12px] p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-mono text-[#e2e4e9]/60 flex items-center gap-2 whitespace-nowrap">
+              <span>RATIO CR (%)</span>
+              <span class="text-[#e2e4e9]/30">·</span>
+              <span id="crDenomSubtitle" class="text-emerald-400/90">CR = X / D_nom</span>
             </div>
-            <div id="crDenomSubtitle" class="h-7 flex items-center justify-center bg-slate-950 rounded-lg border border-slate-800/80 text-[11px] font-mono text-emerald-400/90">
-              CR = X / D_nom
-            </div>
+            <button id="toggleFormulaCrBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1c1f24] hover:bg-white/10 border border-white/10 text-[#e2e4e9]/75 text-[11px] font-medium transition whitespace-nowrap">
+              <span>公式</span>
+              <i data-lucide="help-circle" class="w-3 h-3"></i>
+            </button>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 text-center font-mono flex-1">
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center">
-              <div class="text-[10px] text-slate-500">Min CR</div>
-              <div class="text-sm font-bold text-emerald-400 mt-0.5" id="resMinCR">21%</div>
+          <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+            <div class="bg-[#1c1f24] px-2.5 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Min</div>
+              <div class="text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMinCR">21%</div>
             </div>
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-emerald-500/30 flex flex-col justify-center">
-              <div class="text-[10px] text-emerald-400">Nom CR</div>
-              <div class="text-sm font-bold text-emerald-300 mt-0.5" id="resNomCR">35%</div>
+            <div class="bg-emerald-500/10 px-2.5 py-2 rounded-[8px] border border-emerald-500/30">
+              <div class="text-[10px] text-emerald-300 font-sans font-semibold">Nom</div>
+              <div class="text-lg font-bold text-emerald-400 mt-0.5" id="resNomCR">35%</div>
             </div>
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center">
-              <div class="text-[10px] text-slate-500">Max CR</div>
-              <div class="text-sm font-bold text-emerald-400 mt-0.5" id="resMaxCR">46%</div>
+            <div class="bg-[#1c1f24] px-2.5 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Max</div>
+              <div class="text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMaxCR">46%</div>
             </div>
           </div>
         </div>
 
         <!-- Card 3: Estimated Pressure & Rth -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-400"></i> 估算受力與熱阻
-              </div>
-              <button id="toggleFormulaPrBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-medium transition whitespace-nowrap">
-                <span>公式</span>
-                <i data-lucide="help-circle" class="w-3 h-3"></i>
-              </button>
+        <div class="bg-[#14161a] border border-white/10 rounded-[12px] p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-mono text-[#e2e4e9]/60 flex items-center gap-1.5 whitespace-nowrap min-w-0">
+              <span>PRESSURE & R<sub>max</sub></span>
+              <span id="interpStatusTag" class="text-[10px] text-[#e2e4e9]/45 truncate">· 曲線內插</span>
             </div>
-            <div id="interpStatusTag" class="h-7 flex items-center justify-center bg-slate-950 rounded-lg border border-slate-800/80 text-[11px] font-mono text-slate-400 px-2 truncate">
-              PSI / Rth 曲線內插
-            </div>
+            <button id="toggleFormulaPrBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1c1f24] hover:bg-white/10 border border-white/10 text-[#e2e4e9]/75 text-[11px] font-medium transition whitespace-nowrap shrink-0">
+              <span>公式</span>
+              <i data-lucide="help-circle" class="w-3 h-3"></i>
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 text-center font-mono flex-1">
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center min-w-0">
-              <div class="text-[10px] text-slate-400">Max 受力 (PSI)</div>
-              <div class="text-base font-bold text-amber-400 my-0.5" id="resMaxPSI">28.5</div>
-              <div class="text-[10px] text-slate-500" id="resMinPsiSub">Min: 10.2 PSI</div>
+          <div class="grid grid-cols-2 gap-3 font-mono">
+            <div class="bg-[#1c1f24] px-3 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Max 受力 (PSI)</div>
+              <div class="text-xl font-bold text-amber-400 mt-0.5" id="resMaxPSI">28.5</div>
+              <div class="text-[10px] text-[#e2e4e9]/50" id="resMinPsiSub">Min: 10.2 PSI</div>
             </div>
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center min-w-0">
-              <div class="text-[10px] text-slate-400">最差熱阻 R<sub>max</sub></div>
-              <div class="text-base font-bold text-sky-400 my-0.5" id="resWorstRth">1.47</div>
-              <div class="text-[10px] text-slate-500">cm²·K/W</div>
+            <div class="bg-[#1c1f24] px-3 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">最差熱阻 R<sub>max</sub></div>
+              <div class="text-xl font-bold text-sky-400 mt-0.5" id="resWorstRth">1.47</div>
+              <div class="text-[10px] text-[#e2e4e9]/50 truncate" id="resWorstRthSub">cm²·K/W</div>
             </div>
           </div>
         </div>
 
         <!-- Card 4: Effective Thermal Conductivity (k_eff) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="zap" class="w-3.5 h-3.5 text-indigo-400"></i> 實際等效熱導率 k<sub>eff</sub>
+        <div class="bg-[#14161a] border border-white/10 rounded-[12px] p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-[#e2e4e9]/60 whitespace-nowrap">等效 k<sub>eff</sub></span>
+              <div class="grid grid-cols-2 gap-0.5 bg-[#1c1f24] p-0.5 rounded-[6px] border border-white/10 font-mono text-[10px]">
+                <button type="button" data-blt-mode="NOM" class="blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold bg-[#4f46e5] text-white transition">Nom</button>
+                <button type="button" data-blt-mode="WORST" class="blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition" title="最大殘餘間隙厚度 (對應最差熱阻 Rmax)">Max BLT</button>
               </div>
-              <button id="toggleFormulaKeffBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-[11px] font-medium transition whitespace-nowrap">
-                <span>公式</span>
-                <i data-lucide="help-circle" class="w-3 h-3"></i>
-              </button>
             </div>
-            <div class="h-7 grid grid-cols-2 gap-0.5 bg-slate-950 p-0.5 rounded-lg border border-slate-800 font-mono text-[11px]">
-              <button type="button" data-blt-mode="NOM" class="blt-mode-btn rounded font-semibold bg-indigo-600 text-white transition">Nom (標稱)</button>
-              <button type="button" data-blt-mode="WORST" class="blt-mode-btn rounded font-semibold text-slate-400 hover:text-slate-200 transition" title="最大殘餘間隙厚度 (對應最差熱阻 Rmax)">Max BLT</button>
-            </div>
+            <button id="toggleFormulaKeffBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1c1f24] hover:bg-white/10 border border-white/10 text-[#e2e4e9]/75 text-[11px] font-medium transition whitespace-nowrap">
+              <span>公式</span>
+              <i data-lucide="help-circle" class="w-3 h-3"></i>
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 text-center font-mono flex-1">
-            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 flex flex-col justify-center min-w-0">
-              <div class="text-[10px] text-slate-400">壓縮後 BLT</div>
-              <div class="text-base font-bold text-slate-100 my-0.5"><span id="convKeffBlt">0.650</span> <span class="text-[11px] font-normal text-slate-500">mm</span></div>
+          <div class="grid grid-cols-2 gap-3 font-mono">
+            <div class="bg-[#1c1f24] px-3 py-2 rounded-[8px] border border-white/[0.06]">
+              <div class="text-[10px] text-[#e2e4e9]/50 font-sans">壓縮後 BLT</div>
+              <div class="text-xl font-bold text-[#e2e4e9] mt-0.5"><span id="convKeffBlt">0.650</span> <span class="text-[11px] font-normal text-[#e2e4e9]/50">mm</span></div>
               <div class="text-[10px] text-sky-400 truncate" id="convKeffRthVal">Rth: 1.17 cm²·K/W</div>
             </div>
-            <div class="bg-indigo-950/35 p-2.5 rounded-lg border border-indigo-500/40 flex flex-col justify-center min-w-0">
-              <div class="text-[10px] text-indigo-300">等效 k<sub>eff</sub></div>
-              <div class="text-base font-bold text-indigo-200 my-0.5" id="convKeffResult">5.56</div>
-              <div class="text-[10px] text-indigo-300/80">W/m·K</div>
+            <div class="bg-[#4f46e5]/15 px-3 py-2 rounded-[8px] border border-[#4f46e5]/35">
+              <div class="text-[10px] text-indigo-300 font-sans">等效 k<sub>eff</sub></div>
+              <div class="text-xl font-bold text-indigo-200 mt-0.5" id="convKeffResult">5.56</div>
+              <div class="text-[10px] text-indigo-300/75">W/m·K</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Collapsible Formula Card 4: Effective Conductivity k_eff -->
-      <div id="convKeffFormulaBox" class="hidden bg-slate-900 border border-indigo-500/40 rounded-xl p-4 shadow-lg space-y-2 font-mono text-xs">
-        <div class="flex items-center justify-between pb-1 border-b border-slate-800/80">
+      <div id="convKeffFormulaBox" class="hidden bg-[#14161a] border border-[#4f46e5]/40 rounded-[12px] p-4 space-y-2 font-mono text-xs">
+        <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
           <h4 class="text-xs font-bold text-indigo-300 font-sans flex items-center gap-1.5">
             <i data-lucide="calculator" class="w-4 h-4"></i>
             實際等效熱導率 k<sub>eff</sub> 計算算式（依實測曲線）
           </h4>
-          <button id="closeFormulaKeffBtn" type="button" class="text-xs font-sans text-slate-400 hover:text-slate-200 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-slate-800 transition">
+          <button id="closeFormulaKeffBtn" type="button" class="text-xs font-sans text-[#e2e4e9]/60 hover:text-[#e2e4e9] flex items-center gap-1 px-2 py-0.5 rounded hover:bg-white/10 transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i> 關閉
           </button>
         </div>
-        <div id="convKeffFormulaContent" class="bg-slate-950 border border-slate-800/80 rounded-lg px-3 py-2 text-[11px] text-slate-300 leading-relaxed space-y-1">
+        <div id="convKeffFormulaContent" class="bg-[#1c1f24] border border-white/10 rounded-[8px] px-3 py-2 text-[11px] text-[#e2e4e9]/80 leading-relaxed space-y-1">
           <div>BLT = D_nom(1.000) - Nom X(0.350) = 0.650 mm</div>
           <div class="text-indigo-300">k_eff = (0.650 × 10) ÷ 1.17 = 5.56 W/m·K</div>
         </div>
       </div>
 
       <!-- Collapsible Formula Card 1: Compression X -->
-      <div id="formulaCardX" class="hidden bg-slate-900 border border-indigo-500/40 rounded-xl p-4 shadow-lg space-y-2.5">
-        <div class="flex items-center justify-between pb-1 border-b border-slate-800/80">
+      <div id="formulaCardX" class="hidden bg-[#14161a] border border-[#4f46e5]/40 rounded-[12px] p-4 space-y-2.5">
+        <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
           <h4 class="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
             <i data-lucide="calculator" class="w-4 h-4"></i>
             壓縮量 X (mm) 幾何與公差疊加算式 — <span id="formulaXModeTag">RSS (Root Sum Square)</span>
           </h4>
-          <button id="closeFormulaXBtn" type="button" class="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-slate-800 transition">
+          <button id="closeFormulaXBtn" type="button" class="text-xs text-[#e2e4e9]/60 hover:text-[#e2e4e9] flex items-center gap-1 px-2 py-0.5 rounded hover:bg-white/10 transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i> 關閉
           </button>
         </div>
@@ -672,13 +730,13 @@
       </div>
 
       <!-- Collapsible Formula Card 2: Compression Ratio CR -->
-      <div id="formulaCardCr" class="hidden bg-slate-900 border border-emerald-500/40 rounded-xl p-4 shadow-lg space-y-2.5">
-        <div class="flex items-center justify-between pb-1 border-b border-slate-800/80">
+      <div id="formulaCardCr" class="hidden bg-[#14161a] border border-emerald-500/40 rounded-[12px] p-4 space-y-2.5">
+        <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
           <h4 class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
             <i data-lucide="calculator" class="w-4 h-4"></i>
             Pad 壓縮率 CR (%) 計算算式（<span id="formulaCrModeTag">動態實際分母 D_actual</span>）
           </h4>
-          <button id="closeFormulaCrBtn" type="button" class="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-slate-800 transition">
+          <button id="closeFormulaCrBtn" type="button" class="text-xs text-[#e2e4e9]/60 hover:text-[#e2e4e9] flex items-center gap-1 px-2 py-0.5 rounded hover:bg-white/10 transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i> 關閉
           </button>
         </div>
@@ -687,13 +745,13 @@
       </div>
 
       <!-- Collapsible Formula Card 3: Pressure & Rth Interpolation -->
-      <div id="formulaCardPr" class="hidden bg-slate-900 border border-amber-500/40 rounded-xl p-4 shadow-lg space-y-2.5">
-        <div class="flex items-center justify-between pb-1 border-b border-slate-800/80">
+      <div id="formulaCardPr" class="hidden bg-[#14161a] border border-amber-500/40 rounded-[12px] p-4 space-y-2.5">
+        <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
           <h4 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
             <i data-lucide="calculator" class="w-4 h-4"></i>
             受力 (PSI) 與最差熱阻 (R<sub>max</sub>) 規格書單次線性內插算式（<span id="formulaPrMatTag">TC-100UP6-5</span>）
           </h4>
-          <button id="closeFormulaPrBtn" type="button" class="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-slate-800 transition">
+          <button id="closeFormulaPrBtn" type="button" class="text-xs text-[#e2e4e9]/60 hover:text-[#e2e4e9] flex items-center gap-1 px-2 py-0.5 rounded hover:bg-white/10 transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i> 關閉
           </button>
         </div>
@@ -702,43 +760,43 @@
       </div>
 
       <!-- Performance Curves & Operating Window Chart -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
-        <div class="flex flex-col gap-2">
+      <div class="bg-[#14161a] border border-white/10 rounded-[12px] p-5 space-y-3">
+        <div class="flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold text-slate-200 flex items-center gap-2 whitespace-nowrap">
-              <i data-lucide="line-chart" class="w-4 h-4 text-indigo-400"></i>
+            <h3 class="text-xs font-mono font-semibold text-[#e2e4e9]/75 flex items-center gap-2 whitespace-nowrap">
+              <i data-lucide="line-chart" class="w-4 h-4 text-[#4f46e5]"></i>
               效能曲線與運轉區間
             </h3>
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
               <!-- Chart X-Axis Toggle Button Group -->
-              <div class="flex items-center gap-0.5 bg-slate-950 p-0.5 border border-slate-800 rounded-lg text-[11px]">
-                <span class="text-[10px] text-slate-500 px-1.5 font-mono">X:</span>
-                <button id="chartXAxisPsi" type="button" class="px-2 py-1 rounded bg-amber-600/80 text-white font-medium transition whitespace-nowrap">壓力</button>
-                <button id="chartXAxisCr" type="button" class="px-2 py-1 rounded text-slate-400 hover:text-slate-200 transition whitespace-nowrap">壓縮率 %</button>
+              <div class="flex items-center gap-0.5 bg-[#1c1f24] p-0.5 border border-white/10 rounded-[6px] text-[11px]">
+                <span class="text-[10px] text-[#e2e4e9]/50 px-1.5 font-mono">X:</span>
+                <button id="chartXAxisPsi" type="button" class="px-2 py-1 rounded-[4px] bg-amber-600/80 text-white font-medium transition whitespace-nowrap">壓力</button>
+                <button id="chartXAxisCr" type="button" class="px-2 py-1 rounded-[4px] text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap">壓縮率 %</button>
               </div>
               <!-- Chart Y-Axis View Toggle Button Group -->
-              <div class="flex items-center gap-0.5 bg-slate-950 p-0.5 border border-slate-800 rounded-lg text-[11px]">
-                <span class="text-[10px] text-slate-500 px-1.5 font-mono">Y:</span>
-                <button id="chartViewRth" type="button" class="px-2 py-1 rounded bg-indigo-600 text-white font-medium transition whitespace-nowrap">熱阻 Rth</button>
-                <button id="chartViewComp" type="button" class="px-2 py-1 rounded text-slate-400 hover:text-slate-200 transition whitespace-nowrap">壓縮率 %</button>
-                <button id="chartViewKeff" type="button" class="px-2 py-1 rounded text-slate-400 hover:text-slate-200 transition whitespace-nowrap">等效 k_eff</button>
+              <div class="flex items-center gap-0.5 bg-[#1c1f24] p-0.5 border border-white/10 rounded-[6px] text-[11px]">
+                <span class="text-[10px] text-[#e2e4e9]/50 px-1.5 font-mono">Y:</span>
+                <button id="chartViewRth" type="button" class="px-2 py-1 rounded-[4px] bg-[#4f46e5] text-white font-medium transition whitespace-nowrap">熱阻 Rth</button>
+                <button id="chartViewComp" type="button" class="px-2 py-1 rounded-[4px] text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap">壓縮率 %</button>
+                <button id="chartViewKeff" type="button" class="px-2 py-1 rounded-[4px] text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap">等效 k_eff</button>
               </div>
             </div>
           </div>
 
           <!-- Axis Unit Selectors Bar -->
           <div class="flex flex-wrap items-center justify-end gap-2 text-[11px] font-mono">
-            <div class="flex items-center gap-1.5 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
+            <div class="flex items-center gap-1.5 bg-[#1c1f24] px-2 py-1 rounded-[6px] border border-white/10">
               <span class="text-amber-400">壓力單位:</span>
-              <select id="chartPsiUnitSelect" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-slate-200 focus:outline-none">
+              <select id="chartPsiUnitSelect" class="bg-[#14161a] border border-white/10 rounded px-1.5 py-0.5 text-[#e2e4e9] focus:outline-none">
                 <option value="PSI" selected>PSI</option>
                 <option value="kPa">kPa</option>
                 <option value="kgf/cm2">kgf/cm²</option>
               </select>
             </div>
-            <div class="flex items-center gap-1.5 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
+            <div class="flex items-center gap-1.5 bg-[#1c1f24] px-2 py-1 rounded-[6px] border border-white/10">
               <span class="text-sky-400">熱阻單位:</span>
-              <select id="chartRthUnitSelect" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-slate-200 focus:outline-none">
+              <select id="chartRthUnitSelect" class="bg-[#14161a] border border-white/10 rounded px-1.5 py-0.5 text-[#e2e4e9] focus:outline-none">
                 <option value="cm2KW" selected>cm²·K/W</option>
                 <option value="in2CW">in²·°C/W</option>
                 <option value="CW">°C/W (總熱阻)</option>
@@ -747,13 +805,23 @@
           </div>
         </div>
 
-        <div class="h-64 w-full bg-slate-950 border border-slate-800 rounded-lg p-3 relative">
+        <div class="h-72 w-full bg-[#0b0c0e] border border-white/10 rounded-[8px] p-3 relative">
           <canvas id="performanceChart"></canvas>
         </div>
       </div>
 
     </div>
   </main>
+
+  <!-- Minimal Status Footer (32px on Desktop) -->
+  <footer class="h-8 bg-[#14161a] border-t border-white/10 px-4 sm:px-6 flex items-center justify-between text-[11px] font-mono text-[#e2e4e9]/50 shrink-0">
+    <span class="truncate">Thermal Pad Analysis Tool v5.0 · ME / Thermal Engineering</span>
+    <div class="flex items-center gap-4 shrink-0">
+      <span>材料庫: <strong id="footerMatCount" class="text-[#e2e4e9]/80">0</strong> 筆</span>
+      <span>報告快照: <strong id="footerSnapCount" class="text-[#e2e4e9]/80">0</strong> 筆</span>
+      <span class="hidden sm:inline">UNITS: METRIC / PSI</span>
+    </div>
+  </footer>
 
   <!-- Auto-Search Qualifying PADs Modal -->
   <div id="autoSearchModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -840,7 +908,7 @@
         <div>
           <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
             <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
-            評估報告預覽與多方案橫向比較表 (v4.0)
+            評估報告預覽與多方案橫向比較表 (v5.0)
           </h3>
           <p class="text-xs text-slate-400 mt-0.5">自動依「機構條件（不含 Pad D）」分組歸納，簡化跨機構與多料號比較</p>
         </div>
@@ -868,16 +936,22 @@
               </button>
             </div>
           </div>
-          <div class="flex items-center justify-end gap-2 flex-wrap pt-1 border-t border-slate-800/70">
-            <button id="compareAddPassingBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition">
-              一鍵加入所選機構通過 PAD
-            </button>
-            <button id="compareAddAllSameThkBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-              加入相近厚度 PAD
-            </button>
-            <button id="compareResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-400 transition">
-              清空列表
-            </button>
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slate-800/70">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-300/90 hover:text-amber-200 cursor-pointer select-none">
+              <input type="checkbox" id="compareIncludeWarn" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500">
+              <span>一鍵加入時包含 WARNING (警戒邊界)</span>
+            </label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="compareAddPassingBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition whitespace-nowrap">
+                一鍵加入所選機構通過 PAD
+              </button>
+              <button id="compareAddAllSameThkBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition whitespace-nowrap">
+                加入相近厚度 PAD
+              </button>
+              <button id="compareResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-400 transition whitespace-nowrap">
+                清空列表
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1342,7 +1416,7 @@
         <div>
           <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
             <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
-            Thermal Pad Analysis Tool (v4.0) 完整使用說明與工程規範
+            Thermal Pad Analysis Tool (v5.0) 完整使用說明與工程規範
           </h3>
           <p class="text-[11px] text-slate-400 mt-0.5">ME / Thermal Engineering 導熱墊公差堆疊、逆向最佳化與材料選型操作手冊</p>
         </div>
@@ -1370,7 +1444,7 @@
         <section class="bg-slate-950/70 border border-sky-500/30 rounded-xl p-4 space-y-2">
           <h4 class="text-sm font-bold text-sky-300 flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] flex items-center justify-center font-mono">2</span>
-            機構尺寸逆向最佳化引擎（v4.0 新功能）
+            機構尺寸逆向最佳化引擎（v5.0）
           </h4>
           <p class="text-slate-300">當機構尚在設計階段、或既有 Gap 找不到合適 PAD 時，點擊步驟 2 下方的「<strong>機構尺寸最佳化（自動反推 Nut B / HS Step A）</strong>」可啟動逆向搜尋引擎：</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
@@ -1479,14 +1553,14 @@
     </div>
   </div>
 
-  <!-- Inverse Mechanism Optimization Modal (v4.0) -->
+  <!-- Inverse Mechanism Optimization Modal (v5.0) -->
   <div id="mechOptModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-sky-500/40 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-sky-950/30 to-slate-900">
         <div>
           <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
             <i data-lucide="sliders-horizontal" class="w-5 h-5 text-sky-400"></i>
-            機構尺寸逆向最佳化引擎 (v4.0 Inverse Stack-Up Optimizer)
+            機構尺寸逆向最佳化引擎 (v5.0 Inverse Stack-Up Optimizer)
           </h3>
           <p class="text-xs text-slate-400 mt-0.5">固定晶片高度 C，自動掃描最佳 Nut 高度 B 或 HS 台階 A，尋找最高適配度 PAD 組合</p>
         </div>
@@ -1644,6 +1718,7 @@
       analysisMode: 'RSS',
       crDenomMode: 'NOM',
       symTolMode: true,
+      convAutoSyncLimit: true,
       chartViewMode: 'RTH',
       keffBltMode: 'NOM',
       chartXAxisMode: 'PSI',
@@ -1661,6 +1736,11 @@
         maxCompPct: null,
         maxPsi: null,
         maxRth: null
+      },
+      areaAndPower: {
+        lenMm: 20,
+        widMm: 20,
+        powerW: 30
       },
       materials: [],
       selectedMaterialId: '',
@@ -2101,26 +2181,26 @@
           interaction: { mode: 'nearest', intersect: false },
           plugins: {
             legend: {
-              labels: { color: '#cbd5e1', font: { family: 'JetBrains Mono', size: 11 } }
+              labels: { color: '#cbd0d9', font: { family: 'JetBrains Mono', size: 11 } }
             },
             tooltip: {
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
+              backgroundColor: '#14161a',
+              borderColor: 'rgba(226, 228, 233, 0.15)',
               borderWidth: 1,
-              titleColor: '#f8fafc',
-              bodyColor: '#cbd5e1'
+              titleColor: '#e2e4e9',
+              bodyColor: '#cbd0d9'
             }
           },
           scales: {
             x: {
               type: 'linear',
-              ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } },
-              grid: { color: '#1e293b' }
+              ticks: { color: '#858d9c', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: 'rgba(226, 228, 233, 0.06)' }
             },
             y: {
               type: 'linear',
-              ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } },
-              grid: { color: '#1e293b' }
+              ticks: { color: '#858d9c', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: 'rgba(226, 228, 233, 0.06)' }
             }
           }
         }
@@ -2213,18 +2293,18 @@
           state.crDenomMode = mech.crDenomMode;
           document.querySelectorAll('.hs-type-btn').forEach(b => {
             b.className = b.getAttribute('data-hs') === state.hsType
-              ? 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
-              : 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+              ? 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+              : 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
           });
           document.querySelectorAll('.mode-btn').forEach(b => {
             b.className = b.getAttribute('data-mode') === state.analysisMode
-              ? 'mode-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
-              : 'mode-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+              ? 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+              : 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
           });
           document.querySelectorAll('.cr-denom-btn').forEach(b => {
             b.className = b.getAttribute('data-cr-denom') === state.crDenomMode
-              ? 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition'
-              : 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+              ? 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap'
+              : 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
           });
           const crSub = document.getElementById('crDenomSubtitle');
           if (crSub) {
@@ -2819,6 +2899,21 @@
           </div>
           <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-bold whitespace-nowrap">${res.keffWorst.toFixed(2)} W/m·K</span>
         </div>
+        ${(() => {
+          const ap = getAreaAndPowerDetails();
+          const rTotNom = res.rthNom / ap.areaCm2;
+          const rTotMax = res.rthWorst / ap.areaCm2;
+          const dTNom = rTotNom * ap.powerW;
+          const dTMax = rTotMax * ap.powerW;
+          return `
+        <div class="bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-1">
+            <div class="text-rose-300 font-bold">4. 功耗溫升預估 ΔT <span class="text-slate-400 font-normal">[${ap.lenMm}×${ap.widMm}mm = ${ap.areaCm2.toFixed(2)} cm², P = ${ap.powerW} W, q = ${ap.heatFlux.toFixed(2)} W/cm²]</span></div>
+            <div class="text-slate-300 text-[11px] leading-relaxed">R<sub>tot,max</sub> = ${res.rthWorst.toFixed(2)} ÷ ${ap.areaCm2.toFixed(2)} = ${rTotMax.toFixed(3)} °C/W → ΔT<sub>max</sub> = ${rTotMax.toFixed(3)} × ${ap.powerW} = <strong>${dTMax.toFixed(1)} °C</strong>（Nom ΔT = ${dTNom.toFixed(1)} °C）</div>
+          </div>
+          <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold whitespace-nowrap">+${dTMax.toFixed(1)} °C</span>
+        </div>`;
+        })()}
       `;
     }
 
@@ -2885,6 +2980,35 @@
       }
     }
 
+    function getAreaAndPowerDetails() {
+      const elLen = document.getElementById('convLen');
+      const elWid = document.getElementById('convWid');
+      const elPow = document.getElementById('convPowerW');
+      const lenMm = Math.max(0.1, parseFloat(elLen?.value) || 20);
+      const widMm = Math.max(0.1, parseFloat(elWid?.value) || 20);
+      const rawPow = parseFloat(elPow?.value);
+      const powerW = isNaN(rawPow) ? 0 : Math.max(0, rawPow);
+      const areaMm2 = lenMm * widMm;
+      const areaCm2 = areaMm2 / 100;
+      const areaIn2 = areaMm2 / 645.16;
+      const heatFlux = areaCm2 > 0 ? powerW / areaCm2 : 0;
+      state.areaAndPower = { lenMm, widMm, powerW };
+
+      const areaDisp = document.getElementById('convAreaDisplay');
+      if (areaDisp) {
+        areaDisp.innerText = `${areaMm2.toFixed(0)} mm² (${areaCm2.toFixed(2)} cm² / ${areaIn2.toFixed(2)} in²)`;
+      }
+      const rthAreaNote = document.getElementById('convRthAreaNote');
+      if (rthAreaNote) {
+        rthAreaNote.innerText = `總熱阻 = 面積熱阻 ÷ ${areaCm2.toFixed(2)} cm²`;
+      }
+      const fluxEl = document.getElementById('convHeatFluxVal');
+      if (fluxEl) {
+        fluxEl.innerText = `${heatFlux.toFixed(2)} W/cm²`;
+      }
+      return { lenMm, widMm, powerW, areaMm2, areaCm2, areaIn2, heatFlux };
+    }
+
     function updateAll() {
       ['A', 'B', 'C', 'D', 'E'].forEach(key => {
         const nomVal = parseFloat(document.getElementById(`nom${key}`).value);
@@ -2943,6 +3067,11 @@
         document.getElementById('matSpecDensity').innerText = `${mat.density} g/cc`;
       }
 
+      const footerMatEl = document.getElementById('footerMatCount');
+      if (footerMatEl) footerMatEl.innerText = String(state.materials.length);
+      const footerSnapEl = document.getElementById('footerSnapCount');
+      if (footerSnapEl) footerSnapEl.innerText = String(state.reportSnapshots.length);
+
       if (isUnselected) {
         let aEffect = 0;
         if (state.hsType === 'stepDown') aEffect = -state.dimensions.A.nom;
@@ -2969,15 +3098,25 @@
         const minPsiSubEl = document.getElementById('resMinPsiSub');
         if (minPsiSubEl) minPsiSubEl.innerText = '待選料';
         document.getElementById('resWorstRth').innerText = '-';
-        document.getElementById('convKeffBlt').innerText = nomGap.toFixed(3);
+        const worstRthSubEl = document.getElementById('resWorstRthSub');
+        if (worstRthSubEl) worstRthSubEl.innerText = 'cm²·K/W';
+        const apUnselected = getAreaAndPowerDetails();
+        const dtNomEl = document.getElementById('convDeltaTNomVal');
+        const dtMaxEl = document.getElementById('convDeltaTMaxVal');
+        const rthTotSumEl = document.getElementById('convRthTotalSummary');
+        if (dtNomEl) dtNomEl.innerText = '-';
+        if (dtMaxEl) dtMaxEl.innerText = '-';
+        if (rthTotSumEl) rthTotSumEl.innerText = `總熱阻 R_tot (${apUnselected.areaCm2.toFixed(2)} cm²): 待選料`;
+        const isWorstMode = state.keffBltMode === 'WORST';
+        document.getElementById('convKeffBlt').innerText = (isWorstMode ? maxGap : nomGap).toFixed(3);
         document.getElementById('convKeffResult').innerText = '-';
         const elKeffRthVal = document.getElementById('convKeffRthVal');
         if (elKeffRthVal) elKeffRthVal.innerText = `Gap: ${minGap.toFixed(3)}~${maxGap.toFixed(3)} mm`;
 
         const interpTag = document.getElementById('interpStatusTag');
         if (interpTag) {
-          interpTag.className = 'h-7 flex items-center justify-center bg-slate-950 rounded-lg border border-slate-800/80 text-[11px] font-mono text-slate-400 px-2 truncate';
-          interpTag.innerText = 'PSI / Rth 曲線內插';
+          interpTag.className = 'text-[10px] text-[#e2e4e9]/45 truncate';
+          interpTag.innerText = '· 曲線內插';
         }
 
         ['formulaCardX', 'formulaCardCr', 'formulaCardPr', 'convKeffFormulaBox'].forEach(fId => {
@@ -2998,14 +3137,21 @@
         const titleEl = document.getElementById('verdictTitle');
         const descEl = document.getElementById('verdictDesc');
         const scoreBadgeEl = document.getElementById('verdictScoreBadge');
+        const statusPillEl = document.getElementById('verdictStatusPill');
         if (scoreBadgeEl) scoreBadgeEl.classList.add('hidden');
+        if (iconEl) iconEl.classList.remove('hidden');
+        if (statusPillEl) {
+          statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/35';
+          statusPillEl.innerText = 'READY';
+        }
         document.getElementById('verdictCompRange').innerText = '待選料';
-        banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-sky-950/40 border-sky-500/40';
-        iconBg.className = 'p-2.5 rounded-lg bg-sky-500/20 text-sky-400 shrink-0';
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-sky-500/35';
+        iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-sky-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-sky-400';
         iconEl.setAttribute('data-lucide', 'info');
-        tagEl.className = 'text-xs font-semibold uppercase tracking-wider text-sky-400';
-        titleEl.innerText = `機構間隙 Gap = ${nomGap.toFixed(3)} mm（範圍 ${minGap.toFixed(3)} ~ ${maxGap.toFixed(3)} mm）`;
-        descEl.innerText = '尚未指定 Pad 厚度 D 與料號；請於第 3 步選擇料號，或點擊「自動搜尋通過 PAD」進行智慧篩選。';
+        tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-sky-400';
+        tagEl.innerText = '機構間隙試算完成';
+        titleEl.innerText = `Gap = ${nomGap.toFixed(3)} mm (${minGap.toFixed(3)} ~ ${maxGap.toFixed(3)})`;
+        descEl.innerText = '尚未指定 Pad 厚度 D 與料號；請於左側第 03 區選擇料號，或點擊「自動搜尋通過 PAD」。';
         if (window.lucide) lucide.createIcons();
         updateSvgBlueprint({ dimD: { nom: Math.max(0.5, nomGap * 1.3) }, nomX: Math.max(0, nomGap * 0.3) });
         return;
@@ -3038,11 +3184,11 @@
       const maxPsiEl = document.getElementById('resMaxPSI');
       if (res.isAboveCurveMax) {
         maxPsiEl.innerText = `> ${res.psiMax.toFixed(1)}*`;
-        maxPsiEl.className = 'text-base font-bold text-rose-400 my-0.5';
+        maxPsiEl.className = 'text-xl font-bold text-rose-400 mt-0.5';
         maxPsiEl.title = `Max CR (${res.compMaxPct.toFixed(1)}%) 已超出規格書最大測試點 (${res.psiMaxInterp.maxBound.toFixed(1)}%)，數值為曲線端點截斷值`;
       } else {
         maxPsiEl.innerText = res.psiMax.toFixed(1);
-        maxPsiEl.className = 'text-base font-bold text-amber-400 my-0.5';
+        maxPsiEl.className = 'text-xl font-bold text-amber-400 mt-0.5';
         maxPsiEl.title = '';
       }
 
@@ -3051,18 +3197,38 @@
         minPsiSubEl.innerText = res.isAboveCurveMax
           ? '⚠ 超出曲線上限，數值失真'
           : `Min: ${res.psiMin.toFixed(1)} PSI`;
-        minPsiSubEl.className = res.isAboveCurveMax ? 'text-[10px] text-rose-400 font-medium' : 'text-[10px] text-slate-500';
+        minPsiSubEl.className = res.isAboveCurveMax ? 'text-[10px] text-rose-400 font-medium' : 'text-[10px] text-[#e2e4e9]/50';
       }
 
       const worstRthEl = document.getElementById('resWorstRth');
       if (res.isRthWorstAboveCurveMax) {
         worstRthEl.innerText = `${res.rthWorst.toFixed(2)}*`;
-        worstRthEl.className = 'text-base font-bold text-rose-400 my-0.5';
+        worstRthEl.className = 'text-xl font-bold text-rose-400 mt-0.5';
         worstRthEl.title = `Min CR (${res.compMinPct.toFixed(1)}%) 已超出曲線最大測試點 (${res.rthWorstInterp.maxBound.toFixed(1)}%)，此數值為曲線端點截斷值`;
       } else {
         worstRthEl.innerText = res.rthWorst.toFixed(2);
-        worstRthEl.className = 'text-base font-bold text-sky-400 my-0.5';
+        worstRthEl.className = 'text-xl font-bold text-sky-400 mt-0.5';
         worstRthEl.title = '';
+      }
+
+      const apLive = getAreaAndPowerDetails();
+      const rTotNomLive = res.rthNom / apLive.areaCm2;
+      const rTotMaxLive = res.rthWorst / apLive.areaCm2;
+      const deltaTNomLive = rTotNomLive * apLive.powerW;
+      const deltaTMaxLive = rTotMaxLive * apLive.powerW;
+      const worstRthSubEl = document.getElementById('resWorstRthSub');
+      if (worstRthSubEl) {
+        worstRthSubEl.innerText = apLive.powerW > 0
+          ? `cm²·K/W · ΔT +${deltaTMaxLive.toFixed(1)}°C`
+          : 'cm²·K/W';
+      }
+      const dtNomEl = document.getElementById('convDeltaTNomVal');
+      const dtMaxEl = document.getElementById('convDeltaTMaxVal');
+      const rthTotSumEl = document.getElementById('convRthTotalSummary');
+      if (dtNomEl) dtNomEl.innerText = `+${deltaTNomLive.toFixed(1)} °C`;
+      if (dtMaxEl) dtMaxEl.innerText = `+${deltaTMaxLive.toFixed(1)} °C`;
+      if (rthTotSumEl) {
+        rthTotSumEl.innerText = `總熱阻 R_tot: Nom ${rTotNomLive.toFixed(3)} · Max ${rTotMaxLive.toFixed(3)} °C/W`;
       }
 
       const elKeffBltLive = document.getElementById('convKeffBlt');
@@ -3092,14 +3258,14 @@
 
       const interpTag = document.getElementById('interpStatusTag');
       if (res.isAboveCurveMax) {
-        interpTag.className = 'h-7 flex items-center justify-center bg-rose-950/70 rounded-lg border border-rose-500/50 text-[10px] font-mono text-rose-300 px-2 truncate';
-        interpTag.innerText = `✖ 超出曲線上限 ${res.psiMaxInterp.maxBound}%（端點截斷失真）`;
+        interpTag.className = 'text-[10px] text-rose-400 truncate';
+        interpTag.innerText = `· ✖ 超出上限 ${res.psiMaxInterp.maxBound}%`;
       } else if (res.isOutOfCurveRange) {
-        interpTag.className = 'h-7 flex items-center justify-center bg-amber-950/60 rounded-lg border border-amber-500/40 text-[10px] font-mono text-amber-300 px-2 truncate';
-        interpTag.innerText = `⚠ 低於曲線下限 [${res.psiMaxInterp.minBound}%~${res.psiMaxInterp.maxBound}%] 取端點`;
+        interpTag.className = 'text-[10px] text-amber-400 truncate';
+        interpTag.innerText = `· ⚠ 低於下限 [${res.psiMaxInterp.minBound}%~${res.psiMaxInterp.maxBound}%]`;
       } else {
-        interpTag.className = 'h-7 flex items-center justify-center bg-slate-950 rounded-lg border border-slate-800/80 text-[11px] font-mono text-slate-400 px-2 truncate';
-        interpTag.innerText = 'PSI / Rth 曲線內插';
+        interpTag.className = 'text-[10px] text-[#e2e4e9]/45 truncate';
+        interpTag.innerText = '· 曲線內插';
       }
 
       const banner = document.getElementById('verdictBanner');
@@ -3110,38 +3276,63 @@
       const descEl = document.getElementById('verdictDesc');
       const scoreBadgeEl = document.getElementById('verdictScoreBadge');
       const scoreTextEl = document.getElementById('verdictScoreText');
+      const statusPillEl = document.getElementById('verdictStatusPill');
 
-      document.getElementById('verdictCompRange').innerText = `${Math.round(res.compMinPct)}% ~ ${Math.round(res.compMaxPct)}%`;
+      const compNomHighlightCls = res.status === 'FAIL'
+        ? 'text-rose-400'
+        : (res.status === 'WARNING' ? 'text-amber-300' : 'text-emerald-400');
+      document.getElementById('verdictCompRange').innerHTML =
+        `<span class="text-[#e2e4e9]/60 text-xs font-medium">Min</span> <span>${Math.round(res.compMinPct)}%</span>` +
+        `<span class="text-[#e2e4e9]/30 mx-1">·</span>` +
+        `<span class="${compNomHighlightCls} text-xs font-semibold">Nom</span> <span class="${compNomHighlightCls}">${Math.round(res.compNomPct)}%</span>` +
+        `<span class="text-[#e2e4e9]/30 mx-1">·</span>` +
+        `<span class="text-[#e2e4e9]/60 text-xs font-medium">Max</span> <span>${Math.round(res.compMaxPct)}%</span>`;
 
       if (res.status === 'FAIL') {
         if (scoreBadgeEl) scoreBadgeEl.classList.add('hidden');
-        banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-rose-950/40 border-rose-500/50';
-        iconBg.className = 'p-2.5 rounded-lg bg-rose-500/20 text-rose-400 shrink-0';
+        if (iconEl) iconEl.classList.remove('hidden');
+        if (statusPillEl) {
+          statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-rose-500 text-white';
+          statusPillEl.innerText = 'FAIL';
+        }
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-rose-500/45';
+        iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-rose-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-rose-400';
         iconEl.setAttribute('data-lucide', 'alert-octagon');
-        tagEl.className = 'text-xs font-semibold uppercase tracking-wider text-rose-400';
-        titleEl.innerText = 'FAIL - 不相容 / 超出規格';
+        tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-rose-400';
+        tagEl.innerText = 'FAIL - 不相容 / 超出規格';
+        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${Math.round(res.compNomPct)}%)`;
         descEl.innerText = `✖ ${res.conciseReason}`;
       } else if (res.status === 'WARNING') {
+        if (iconEl) iconEl.classList.add('hidden');
         if (scoreBadgeEl && scoreTextEl) {
-          scoreBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono text-xs font-bold';
-          scoreTextEl.innerText = `適配度 ${res.suitabilityScore.toFixed(1)} 分`;
+          scoreBadgeEl.className = 'font-mono text-base sm:text-lg font-bold leading-none text-amber-300';
+          scoreTextEl.innerText = `${Math.round(res.suitabilityScore)}`;
         }
-        banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-amber-950/40 border-amber-500/50';
-        iconBg.className = 'p-2.5 rounded-lg bg-amber-500/20 text-amber-400 shrink-0';
-        iconEl.setAttribute('data-lucide', 'alert-triangle');
-        tagEl.className = 'text-xs font-semibold uppercase tracking-wider text-amber-400';
-        titleEl.innerText = 'WARNING - 警告邊界';
+        if (statusPillEl) {
+          statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-amber-500 text-[#0b0c0e]';
+          statusPillEl.innerText = 'WARNING';
+        }
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-amber-500/45';
+        iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-amber-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-amber-300';
+        tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-amber-400';
+        tagEl.innerText = `WARNING - 警告邊界 · 適配度 ${res.suitabilityScore.toFixed(1)} 分`;
+        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${Math.round(res.compNomPct)}%)`;
         descEl.innerText = `⚠ ${res.conciseReason}`;
       } else {
+        if (iconEl) iconEl.classList.add('hidden');
         if (scoreBadgeEl && scoreTextEl) {
-          scoreBadgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono text-xs font-bold';
-          scoreTextEl.innerText = `適配度 ${res.suitabilityScore.toFixed(1)} 分`;
+          scoreBadgeEl.className = 'font-mono text-base sm:text-lg font-bold leading-none text-emerald-300';
+          scoreTextEl.innerText = `${Math.round(res.suitabilityScore)}`;
         }
-        banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all duration-300 bg-emerald-950/40 border-emerald-500/40';
-        iconBg.className = 'p-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0';
-        iconEl.setAttribute('data-lucide', 'check-circle-2');
-        tagEl.className = 'text-xs font-semibold uppercase tracking-wider text-emerald-400';
-        titleEl.innerText = 'PASS - 設計安全';
+        if (statusPillEl) {
+          statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-emerald-500 text-white';
+          statusPillEl.innerText = 'PASS';
+        }
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-[#4f46e5]/40';
+        iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-emerald-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-emerald-300';
+        tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-emerald-400';
+        tagEl.innerText = `PASS - 設計安全 · 適配度 ${res.suitabilityScore.toFixed(1)} 分`;
+        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${Math.round(res.compNomPct)}%)`;
         descEl.innerText = '所有幾何與熱傳壓力指標均符合工程標準規範（安全餘裕 > 20%）。';
       }
 
@@ -3154,6 +3345,8 @@
     function updateReportCountBadge() {
       const badge = document.getElementById('reportCountBadge');
       if (badge) badge.innerText = String(state.reportSnapshots.length);
+      const footerSnapEl = document.getElementById('footerSnapCount');
+      if (footerSnapEl) footerSnapEl.innerText = String(state.reportSnapshots.length);
     }
 
     function isDuplicateReportSnapshot(materialId, ctx) {
@@ -3405,7 +3598,7 @@
 
       const mechGroups = groupSnapshotsByMechanism(state.reportSnapshots);
       const rows = [
-        [csvCell('Thermal Pad Analysis Tool (v4.0) - Grouped Comparison Report')],
+        [csvCell('Thermal Pad Analysis Tool (v5.0) - Grouped Comparison Report')],
         [csvCell('匯出時間'), csvCell(new Date().toLocaleString())],
         [],
         [
@@ -3437,7 +3630,7 @@
           groupMetaCells.push(csvCell(`A台階: ${d.A.nom.toFixed(3)} (+${d.A.pTol.toFixed(3)}/-${d.A.nTol.toFixed(3)})`));
         }
         groupMetaCells.push(
-          csvCell(`B螺帽: ${d.B.nom.toFixed(3)} (+${d.B.pTol.toFixed(3)}/-${d.B.nTol.toFixed(3)})`),
+          csvCell(`B柱高: ${d.B.nom.toFixed(3)} (+${d.B.pTol.toFixed(3)}/-${d.B.nTol.toFixed(3)})`),
           csvCell(`C晶片: ${d.C.nom.toFixed(3)} (+${d.C.pTol.toFixed(3)}/-${d.C.nTol.toFixed(3)})`),
           csvCell(`E間隙: ${d.E.nom.toFixed(3)} (+${d.E.pTol.toFixed(3)}/-${d.E.nTol.toFixed(3)})`),
           csvCell(`標稱Gap: ${nomGap.toFixed(3)} mm`),
@@ -3479,7 +3672,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Thermal_Pad_Grouped_Report_v4.0_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Thermal_Pad_Grouped_Report_v5.0_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3709,8 +3902,8 @@
           state.hsType = btn.getAttribute('data-hs');
           document.querySelectorAll('.hs-type-btn').forEach(b => {
             b.className = b === btn
-              ? 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
-              : 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+              ? 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+              : 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
           });
           updateAll();
         });
@@ -3721,8 +3914,8 @@
           state.analysisMode = btn.getAttribute('data-mode');
           document.querySelectorAll('.mode-btn').forEach(b => {
             b.className = b === btn
-              ? 'mode-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
-              : 'mode-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+              ? 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+              : 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
           });
           updateAll();
         });
@@ -3733,13 +3926,25 @@
           state.crDenomMode = btn.getAttribute('data-cr-denom');
           document.querySelectorAll('.cr-denom-btn').forEach(b => {
             b.className = b === btn
-              ? 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition'
-              : 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+              ? 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap'
+              : 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
           });
           const crSub = document.getElementById('crDenomSubtitle');
           if (crSub) {
             crSub.innerText = state.crDenomMode === 'MODIFY' ? 'CR = X / D_modify' : 'CR = X / D_nom';
           }
+          updateAll();
+        });
+      });
+
+      document.querySelectorAll('.blt-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.keffBltMode = btn.getAttribute('data-blt-mode') || 'NOM';
+          document.querySelectorAll('.blt-mode-btn').forEach(b => {
+            b.className = b === btn
+              ? 'blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold bg-[#4f46e5] text-white transition'
+              : 'blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition';
+          });
           updateAll();
         });
       });
@@ -3798,7 +4003,7 @@
         const label = document.getElementById('symTolLabel');
         if (btn && label) {
           if (state.symTolMode) {
-            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/30 transition';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/25 transition whitespace-nowrap';
             label.innerText = '±對稱同步';
             ['A', 'B', 'C', 'D', 'E'].forEach(k => {
               const pEl = document.getElementById(`pTol${k}`);
@@ -3807,7 +4012,7 @@
             });
             updateAll();
           } else {
-            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-medium bg-[#1c1f24] text-[#e2e4e9]/75 border border-white/10 hover:bg-white/10 transition whitespace-nowrap';
             label.innerText = '±獨立公差';
           }
         }
@@ -3861,6 +4066,7 @@
       const elKgf = document.getElementById('convKgfCm2');
       const elLen = document.getElementById('convLen');
       const elWid = document.getElementById('convWid');
+      const elPowerW = document.getElementById('convPowerW');
       const elForce = document.getElementById('convForceVal');
       const elForceUnit = document.getElementById('convForceUnit');
       const elRthCm2 = document.getElementById('convRthCm2');
@@ -3870,28 +4076,42 @@
       let activeConvTab = 'PSI';
 
       function getAreaDetails() {
-        const L = Math.max(0.1, parseFloat(elLen.value) || 20);
-        const W = Math.max(0.1, parseFloat(elWid.value) || 20);
-        const areaMm2 = L * W;
-        const areaCm2 = areaMm2 / 100;
-        const areaIn2 = areaMm2 / 645.16;
-        const areaDisp = document.getElementById('convAreaDisplay');
-        if (areaDisp) {
-          areaDisp.innerText = `${areaMm2.toFixed(0)} mm² (${areaCm2.toFixed(2)} cm² / ${areaIn2.toFixed(2)} in²)`;
-        }
-        const rthAreaNote = document.getElementById('convRthAreaNote');
-        if (rthAreaNote) {
-          rthAreaNote.innerText = `總熱阻 = 面積熱阻 ÷ ${areaCm2.toFixed(2)} cm²`;
-        }
-        return { areaMm2, areaCm2, areaIn2 };
+        return getAreaAndPowerDetails();
       }
+
+      function updateConvSyncBadgeUI() {
+        const badge = document.getElementById('convSyncBadge');
+        if (!badge) return;
+        if (!state.convAutoSyncLimit) {
+          badge.className = 'px-2 py-1 rounded-[6px] text-[10px] font-medium text-[#e2e4e9]/65 bg-[#1c1f24] border border-white/10 hover:bg-white/10 flex items-center gap-1 whitespace-nowrap transition';
+          badge.innerHTML = '<i data-lucide="unlink" class="w-2.5 h-2.5"></i> <span id="convSyncBadgeText">不同步上限 (僅試算)</span>';
+        } else if (activeConvTab === 'RTH') {
+          badge.className = 'px-2 py-1 rounded-[6px] text-[10px] font-medium text-sky-300 bg-sky-500/10 border border-sky-500/30 hover:bg-sky-500/20 flex items-center gap-1 whitespace-nowrap transition';
+          badge.innerHTML = '<i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> <span id="convSyncBadgeText">自動同步熱阻上限</span>';
+        } else {
+          badge.className = 'px-2 py-1 rounded-[6px] text-[10px] font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 flex items-center gap-1 whitespace-nowrap transition';
+          badge.innerHTML = '<i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> <span id="convSyncBadgeText">自動同步壓力上限</span>';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('convSyncBadge')?.addEventListener('click', () => {
+        state.convAutoSyncLimit = !state.convAutoSyncLimit;
+        updateConvSyncBadgeUI();
+        showToast(
+          state.convAutoSyncLimit
+            ? '已開啟換算自動同步至規格上限'
+            : '已關閉自動同步：單位換算僅供試算，不會覆寫規格上限',
+          'info'
+        );
+      });
 
       function syncRthFromCm2(cm2Val, syncLimit = true) {
         if (isNaN(cm2Val) || cm2Val < 0) return;
         const { areaCm2 } = getAreaDetails();
         elRthIn2.value = (cm2Val / 6.4516).toFixed(3);
         elRthTot.value = (cm2Val / areaCm2).toFixed(3);
-        if (syncLimit) {
+        if (syncLimit && state.convAutoSyncLimit) {
           document.getElementById('limitMaxRth').value = cm2Val.toFixed(2);
           updateAll();
         }
@@ -3899,26 +4119,20 @@
 
       document.getElementById('tabConvPsi').addEventListener('click', () => {
         activeConvTab = 'PSI';
-        document.getElementById('tabConvPsi').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-600/80 text-white transition flex items-center gap-1';
-        document.getElementById('tabConvRth').className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1';
+        document.getElementById('tabConvPsi').className = 'px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-amber-600/80 text-white transition flex items-center gap-1 whitespace-nowrap';
+        document.getElementById('tabConvRth').className = 'px-2.5 py-1 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition flex items-center gap-1 whitespace-nowrap';
         document.getElementById('panelConvPsi').classList.remove('hidden');
         document.getElementById('panelConvRth').classList.add('hidden');
-        const badge = document.getElementById('convSyncBadge');
-        badge.className = 'text-[10px] font-medium text-amber-400 bg-amber-950/60 border border-amber-700/50 px-2 py-0.5 rounded-full flex items-center gap-1 whitespace-nowrap';
-        badge.innerHTML = '<i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> 自動同步壓力上限';
-        if (window.lucide) lucide.createIcons();
+        updateConvSyncBadgeUI();
       });
 
       document.getElementById('tabConvRth').addEventListener('click', () => {
         activeConvTab = 'RTH';
-        document.getElementById('tabConvRth').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-600/80 text-white transition flex items-center gap-1';
-        document.getElementById('tabConvPsi').className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1';
+        document.getElementById('tabConvRth').className = 'px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-sky-600/80 text-white transition flex items-center gap-1 whitespace-nowrap';
+        document.getElementById('tabConvPsi').className = 'px-2.5 py-1 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition flex items-center gap-1 whitespace-nowrap';
         document.getElementById('panelConvRth').classList.remove('hidden');
         document.getElementById('panelConvPsi').classList.add('hidden');
-        const badge = document.getElementById('convSyncBadge');
-        badge.className = 'text-[10px] font-medium text-sky-400 bg-sky-950/60 border border-sky-700/50 px-2 py-0.5 rounded-full flex items-center gap-1 whitespace-nowrap';
-        badge.innerHTML = '<i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> 自動同步熱阻上限';
-        if (window.lucide) lucide.createIcons();
+        updateConvSyncBadgeUI();
       });
 
       function syncPressureFromPsi(psiVal, syncLimit = true, updateForceBox = true) {
@@ -3934,13 +4148,13 @@
           else if (u === 'lbf') elForce.value = (psiVal * areaIn2).toFixed(1);
         }
 
-        if (syncLimit) {
+        if (syncLimit && state.convAutoSyncLimit) {
           document.getElementById('limitMaxPSI').value = Math.round(psiVal * 10) / 10;
           updateAll();
         }
       }
 
-      function syncPressureFromForce() {
+      function syncPressureFromForce(syncLimit = true) {
         const fVal = parseFloat(elForce.value);
         if (isNaN(fVal) || fVal < 0) return;
         const { areaCm2, areaIn2 } = getAreaDetails();
@@ -3951,7 +4165,7 @@
         else if (u === 'lbf') psi = fVal / areaIn2;
 
         elPsi.value = psi.toFixed(1);
-        syncPressureFromPsi(psi, true, false);
+        syncPressureFromPsi(psi, syncLimit, false);
       }
 
       elPsi.addEventListener('input', () => {
@@ -3987,7 +4201,10 @@
         if (!isNaN(rthCm2)) syncRthFromCm2(rthCm2, false);
         updateAll();
       });
-      elForce.addEventListener('input', syncPressureFromForce);
+      elPowerW?.addEventListener('input', () => {
+        updateAll();
+      });
+      elForce.addEventListener('input', () => syncPressureFromForce(true));
       elForceUnit.addEventListener('change', () => {
         const psi = parseFloat(elPsi.value);
         if (!isNaN(psi)) syncPressureFromPsi(psi, false, true);
@@ -4042,19 +4259,19 @@
           const el = document.getElementById(v.id);
           if (!el) return;
           el.className = state.chartViewMode === v.mode
-            ? 'px-2 py-1 rounded bg-indigo-600 text-white font-medium transition whitespace-nowrap'
-            : 'px-2 py-1 rounded text-slate-400 hover:text-slate-200 transition whitespace-nowrap';
+            ? 'px-2 py-1 rounded-[4px] bg-[#4f46e5] text-white font-medium transition whitespace-nowrap'
+            : 'px-2 py-1 rounded-[4px] text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
         });
         const xBtns = [
-          { id: 'chartXAxisPsi', mode: 'PSI', activeCls: 'px-2 py-1 rounded bg-amber-600/80 text-white font-medium transition whitespace-nowrap' },
-          { id: 'chartXAxisCr', mode: 'CR', activeCls: 'px-2 py-1 rounded bg-emerald-600/80 text-white font-medium transition whitespace-nowrap' }
+          { id: 'chartXAxisPsi', mode: 'PSI', activeCls: 'px-2 py-1 rounded-[4px] bg-amber-600/80 text-white font-medium transition whitespace-nowrap' },
+          { id: 'chartXAxisCr', mode: 'CR', activeCls: 'px-2 py-1 rounded-[4px] bg-emerald-600/80 text-white font-medium transition whitespace-nowrap' }
         ];
         xBtns.forEach(xb => {
           const el = document.getElementById(xb.id);
           if (!el) return;
           el.className = state.chartXAxisMode === xb.mode
             ? xb.activeCls
-            : 'px-2 py-1 rounded text-slate-400 hover:text-slate-200 transition whitespace-nowrap';
+            : 'px-2 py-1 rounded-[4px] text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
         });
       };
 
@@ -4179,9 +4396,22 @@
         }
       });
 
-      document.getElementById('compareAddPassingBtn').addEventListener('click', () => {
+      const compareWarnChk = document.getElementById('compareIncludeWarn');
+      const compareAddPassingBtn = document.getElementById('compareAddPassingBtn');
+      const syncCompareAddPassingLabel = () => {
+        if (!compareAddPassingBtn) return;
+        const incWarn = compareWarnChk?.checked ?? false;
+        compareAddPassingBtn.innerText = incWarn
+          ? '一鍵加入通過含 WARNING PAD'
+          : '一鍵加入所選機構通過 PAD';
+      };
+      compareWarnChk?.addEventListener('change', syncCompareAddPassingLabel);
+
+      compareAddPassingBtn.addEventListener('click', () => {
+        const includeWarn = compareWarnChk?.checked ?? false;
         const targetMechs = getSelectedReportTargetMechanisms();
-        let added = 0;
+        let addedPass = 0;
+        let addedWarn = 0;
         let skipped = 0;
         targetMechs.forEach(mech => {
           const gKey = getMechanicalGroupKey(mech);
@@ -4191,19 +4421,34 @@
           state.materials.forEach(m => {
             const nativeD = getMaterialNativeDimD(m);
             const r = evaluateMaterialStackUp(m, nativeD, mech);
-            if (r.status === 'PASS') {
+            const isEligible = r.status === 'PASS' || (includeWarn && r.status === 'WARNING');
+            if (isEligible) {
               const snap = createSnapshotFromCurrent(m, nativeD, mech.name, mech);
-              if (tryAddReportSnapshot(snap)) added++;
-              else skipped++;
+              if (tryAddReportSnapshot(snap)) {
+                if (r.status === 'WARNING') addedWarn++;
+                else addedPass++;
+              } else {
+                skipped++;
+              }
             }
           });
         });
+        const added = addedPass + addedWarn;
         window.renderReportPreviewModal();
         if (added === 0) {
-          showToast(skipped > 0 ? '所有評估通過的 PAD 均已在報告列表中（已略過重複）' : '所選機構條件下無評估通過的 PAD', 'info');
+          showToast(
+            skipped > 0
+              ? `所有符合條件（${includeWarn ? 'PASS / WARNING' : 'PASS'}）的 PAD 均已在報告列表中（已略過重複）`
+              : `所選機構條件下無符合條件（${includeWarn ? 'PASS / WARNING' : 'PASS'}）的 PAD`,
+            'info'
+          );
         } else {
+          const detailParts = [];
+          if (addedPass > 0) detailParts.push(`PASS ${addedPass}`);
+          if (addedWarn > 0) detailParts.push(`WARNING ${addedWarn}`);
+          const detailStr = includeWarn && detailParts.length > 0 ? `（${detailParts.join(' + ')}）` : '';
           const skipNote = skipped > 0 ? `（略過 ${skipped} 筆重複）` : '';
-          showToast(`已自動加入 ${added} 筆評估通過的 PAD 方案${skipNote}`, 'success');
+          showToast(`已自動加入 ${added} 筆 PAD 方案${detailStr}${skipNote}`, 'success');
         }
       });
 
@@ -4244,6 +4489,7 @@
         state.hsType = 'flat';
         state.analysisMode = 'RSS';
         state.crDenomMode = 'NOM';
+        state.keffBltMode = 'NOM';
         state.selectedMaterialId = '';
         state.reportSnapshots = [];
         state.mechGroupNames = {};
@@ -4251,13 +4497,23 @@
         state.activeMechPresetId = null;
         document.querySelectorAll('.hs-type-btn').forEach(b => {
           b.className = b.getAttribute('data-hs') === 'flat'
-            ? 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
-            : 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+            ? 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+            : 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
+        });
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = b.getAttribute('data-mode') === 'RSS'
+            ? 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+            : 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
         });
         document.querySelectorAll('.cr-denom-btn').forEach(b => {
           b.className = b.getAttribute('data-cr-denom') === 'NOM'
-            ? 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition'
-            : 'cr-denom-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+            ? 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap'
+            : 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
+        });
+        document.querySelectorAll('.blt-mode-btn').forEach(b => {
+          b.className = b.getAttribute('data-blt-mode') === 'NOM'
+            ? 'blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold bg-[#4f46e5] text-white transition'
+            : 'blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition';
         });
         const crSub = document.getElementById('crDenomSubtitle');
         if (crSub) crSub.innerText = 'CR = X / D_nom';
@@ -4282,8 +4538,213 @@
         document.getElementById('limitMaxComp').value = '';
         document.getElementById('limitMaxPSI').value = '';
         document.getElementById('limitMaxRth').value = '';
+        if (elLen) elLen.value = '20';
+        if (elWid) elWid.value = '20';
+        if (elPowerW) elPowerW.value = '30';
+        syncPressureFromForce(false);
+        const curRthCm2 = parseFloat(elRthCm2?.value);
+        if (!isNaN(curRthCm2)) syncRthFromCm2(curRthCm2, false);
         updateAll();
         showToast('已重設為預設工程參數', 'info');
+      });
+
+      // Project JSON Export & Import
+      function exportProjectJson() {
+        updateAll();
+        const ap = getAreaAndPowerDetails();
+        const payload = {
+          schema: 'thermal-pad-project-v1',
+          appVersion: CURRENT_APP_VERSION,
+          exportedAt: new Date().toISOString(),
+          hsType: state.hsType,
+          analysisMode: state.analysisMode,
+          crDenomMode: state.crDenomMode,
+          symTolMode: state.symTolMode,
+          convAutoSyncLimit: state.convAutoSyncLimit,
+          keffBltMode: state.keffBltMode,
+          chartViewMode: state.chartViewMode,
+          chartXAxisMode: state.chartXAxisMode,
+          chartPsiUnit: state.chartPsiUnit,
+          chartRthUnit: state.chartRthUnit,
+          dimensions: state.dimensions,
+          limits: state.limits,
+          areaAndPower: {
+            lenMm: ap.lenMm,
+            widMm: ap.widMm,
+            powerW: ap.powerW
+          },
+          selectedMaterialId: state.selectedMaterialId,
+          savedMechanisms: state.savedMechanisms,
+          activeMechPresetId: state.activeMechPresetId,
+          mechGroupNames: state.mechGroupNames,
+          reportSnapshots: state.reportSnapshots,
+          materials: state.materials
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const now = new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const fname = `thermal-pad-project-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}.json`;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已匯出專案檔「${fname}」（含 ${state.savedMechanisms.length} 組機構、${state.reportSnapshots.length} 筆報告快照）`, 'success');
+      }
+
+      function applyImportedProjectData(data) {
+        if (!data || typeof data !== 'object' || !data.dimensions || !data.dimensions.B || !data.dimensions.C) {
+          throw new Error('專案 JSON 格式不符，缺少必要的機構尺寸資料');
+        }
+
+        let addedMatsCount = 0;
+        if (Array.isArray(data.materials) && data.materials.length > 0) {
+          const existingIds = new Set(state.materials.map(m => m.id));
+          const merged = [...state.materials];
+          data.materials.forEach(rawMat => {
+            const norm = normalizeMaterialRecord(rawMat);
+            if (!existingIds.has(norm.id)) {
+              merged.push(norm);
+              existingIds.add(norm.id);
+              addedMatsCount++;
+            }
+          });
+          state.materials = sortMaterialsBySeries(merged);
+          try {
+            localStorage.setItem('thermal_pad_materials_v1', JSON.stringify(state.materials));
+          } catch (e) {}
+        }
+
+        if (['flat', 'stepDown', 'stepUp'].includes(data.hsType)) state.hsType = data.hsType;
+        if (['WC', 'RSS'].includes(data.analysisMode)) state.analysisMode = data.analysisMode;
+        if (['NOM', 'MODIFY'].includes(data.crDenomMode)) state.crDenomMode = data.crDenomMode;
+        if (typeof data.symTolMode === 'boolean') state.symTolMode = data.symTolMode;
+        if (typeof data.convAutoSyncLimit === 'boolean') state.convAutoSyncLimit = data.convAutoSyncLimit;
+        if (['NOM', 'WORST'].includes(data.keffBltMode)) state.keffBltMode = data.keffBltMode;
+        if (['RTH', 'COMP', 'KEFF'].includes(data.chartViewMode)) state.chartViewMode = data.chartViewMode;
+        if (['PSI', 'CR'].includes(data.chartXAxisMode)) state.chartXAxisMode = data.chartXAxisMode;
+        if (data.chartPsiUnit) state.chartPsiUnit = data.chartPsiUnit;
+        if (data.chartRthUnit) state.chartRthUnit = data.chartRthUnit;
+
+        ['A', 'B', 'C', 'D', 'E'].forEach(k => {
+          const d = data.dimensions[k];
+          if (!d) return;
+          const nom = Number(d.nom) || 0;
+          const pTol = Math.max(0, Number(d.pTol) || 0);
+          const nTol = Math.max(0, Number(d.nTol) || 0);
+          state.dimensions[k] = { nom, pTol, nTol };
+          const nomEl = document.getElementById(`nom${k}`);
+          const pEl = document.getElementById(`pTol${k}`);
+          const nEl = document.getElementById(`nTol${k}`);
+          if (nomEl) nomEl.value = (k === 'D' && nom <= 0) ? '' : nom.toFixed(3);
+          if (pEl) pEl.value = (k === 'D' && nom <= 0) ? '' : pTol.toFixed(3);
+          if (nEl) nEl.value = (k === 'D' && nom <= 0) ? '' : nTol.toFixed(3);
+        });
+
+        if (data.limits && typeof data.limits === 'object') {
+          state.limits = {
+            minCompPct: data.limits.minCompPct ?? null,
+            maxCompPct: data.limits.maxCompPct ?? null,
+            maxPsi: data.limits.maxPsi ?? null,
+            maxRth: data.limits.maxRth ?? null
+          };
+          document.getElementById('limitMinComp').value = state.limits.minCompPct ?? '';
+          document.getElementById('limitMaxComp').value = state.limits.maxCompPct ?? '';
+          document.getElementById('limitMaxPSI').value = state.limits.maxPsi ?? '';
+          document.getElementById('limitMaxRth').value = state.limits.maxRth ?? '';
+        }
+
+        if (data.areaAndPower && typeof data.areaAndPower === 'object') {
+          const lenVal = Math.max(0.1, Number(data.areaAndPower.lenMm) || 20);
+          const widVal = Math.max(0.1, Number(data.areaAndPower.widMm) || 20);
+          const powVal = Math.max(0, Number(data.areaAndPower.powerW) ?? 30);
+          if (elLen) elLen.value = String(lenVal);
+          if (elWid) elWid.value = String(widVal);
+          if (elPowerW) elPowerW.value = String(powVal);
+          state.areaAndPower = { lenMm: lenVal, widMm: widVal, powerW: powVal };
+        }
+
+        state.selectedMaterialId = String(data.selectedMaterialId || '');
+        state.savedMechanisms = Array.isArray(data.savedMechanisms) ? data.savedMechanisms : [];
+        state.activeMechPresetId = data.activeMechPresetId || null;
+        state.mechGroupNames = (data.mechGroupNames && typeof data.mechGroupNames === 'object') ? data.mechGroupNames : {};
+        state.reportSnapshots = Array.isArray(data.reportSnapshots) ? data.reportSnapshots : [];
+
+        document.querySelectorAll('.hs-type-btn').forEach(b => {
+          b.className = b.getAttribute('data-hs') === state.hsType
+            ? 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+            : 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
+        });
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = b.getAttribute('data-mode') === state.analysisMode
+            ? 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+            : 'mode-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
+        });
+        document.querySelectorAll('.cr-denom-btn').forEach(b => {
+          b.className = b.getAttribute('data-cr-denom') === state.crDenomMode
+            ? 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap'
+            : 'cr-denom-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
+        });
+        document.querySelectorAll('.blt-mode-btn').forEach(b => {
+          b.className = b.getAttribute('data-blt-mode') === state.keffBltMode
+            ? 'blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold bg-[#4f46e5] text-white transition'
+            : 'blt-mode-btn px-2 py-0.5 rounded-[4px] font-semibold text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition';
+        });
+
+        const symBtn = document.getElementById('toggleSymTolBtn');
+        const symLabel = document.getElementById('symTolLabel');
+        if (symBtn && symLabel) {
+          if (state.symTolMode) {
+            symBtn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 hover:bg-indigo-500/25 transition whitespace-nowrap';
+            symLabel.innerText = '±對稱同步';
+          } else {
+            symBtn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-[6px] text-[11px] font-medium bg-[#1c1f24] text-[#e2e4e9]/75 border border-white/10 hover:bg-white/10 transition whitespace-nowrap';
+            symLabel.innerText = '±獨立公差';
+          }
+        }
+
+        const crSub = document.getElementById('crDenomSubtitle');
+        if (crSub) crSub.innerText = state.crDenomMode === 'MODIFY' ? 'CR = X / D_modify' : 'CR = X / D_nom';
+
+        const psiUnitSel = document.getElementById('chartPsiUnitSelect');
+        if (psiUnitSel) psiUnitSel.value = state.chartPsiUnit;
+        const rthUnitSel = document.getElementById('chartRthUnitSelect');
+        if (rthUnitSel) rthUnitSel.value = state.chartRthUnit;
+        updateChartViewButtons();
+
+        populateMaterialSelect();
+        renderMechPresetsBar();
+        updateReportCountBadge();
+        updateConvSyncBadgeUI();
+        syncPressureFromForce(false);
+        const curRthCm2 = parseFloat(elRthCm2?.value);
+        if (!isNaN(curRthCm2)) syncRthFromCm2(curRthCm2, false);
+        updateAll();
+
+        const extraMatMsg = addedMatsCount > 0 ? `，新增補齊 ${addedMatsCount} 筆材料` : '';
+        showToast(`已成功匯入專案（${state.savedMechanisms.length} 組機構、${state.reportSnapshots.length} 筆報告快照${extraMatMsg}）`, 'success');
+      }
+
+      document.getElementById('exportProjectJsonBtn')?.addEventListener('click', exportProjectJson);
+      document.getElementById('importProjectJsonBtn')?.addEventListener('click', () => {
+        document.getElementById('importProjectJsonInput')?.click();
+      });
+      document.getElementById('importProjectJsonInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          applyImportedProjectData(parsed);
+        } catch (err) {
+          showToast(`匯入失敗：${err.message || '無效的 JSON 專案檔'}`, 'error');
+        } finally {
+          e.target.value = '';
+        }
       });
 
       document.getElementById('openDbModalBtn').addEventListener('click', () => {
@@ -5182,7 +5643,7 @@
         }
       });
 
-      // Inverse Mechanism Optimization Controller (v4.0)
+      // Inverse Mechanism Optimization Controller (v5.0)
       let currentOptMode = 'TUNE_B';
 
       function updateOptModeUI() {
@@ -5252,8 +5713,8 @@
         state.hsType = hsType;
         document.querySelectorAll('.hs-type-btn').forEach(b => {
           b.className = b.getAttribute('data-hs') === hsType
-            ? 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium bg-indigo-600 text-white shadow transition'
-            : 'hs-type-btn py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+            ? 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-semibold bg-[#4f46e5] text-white transition whitespace-nowrap'
+            : 'hs-type-btn py-1.5 px-2 rounded-[6px] text-xs font-medium text-[#e2e4e9]/60 hover:text-[#e2e4e9] transition whitespace-nowrap';
         });
         document.getElementById('nomA').value = Number(nomA).toFixed(3);
         document.getElementById('nomB').value = Number(nomB).toFixed(3);
@@ -5845,8 +6306,8 @@
       document.getElementById('runMechOptBtn')?.addEventListener('click', runMechanismOptimization);
 
       // GitHub Automatic Update Checker
-      const CURRENT_APP_VERSION = 'v4.0';
-      const GITHUB_REPO_RAW_URL = 'https://raw.githubusercontent.com/ericliu070809/thermal-pad-tool/main/index.html';
+      const CURRENT_APP_VERSION = 'v5.0';
+      const GITHUB_REPO_RAW_URL = 'https://raw.githubusercontent.com/TomChen90/thermal-pad-too/main/index.html';
 
       function compareSemver(remoteVer, localVer) {
         const parse = (s) => String(s || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -5865,7 +6326,10 @@
           const res = await fetch(`${GITHUB_REPO_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) return;
           const html = await res.text();
-          const match = html.match(/Thermal Pad Analysis Tool\s*\((v\d+\.\d+(?:\.\d+)?)\)/i);
+          const match =
+            html.match(/CURRENT_APP_VERSION\s*=\s*['"](v\d+\.\d+(?:\.\d+)?)['"]/i) ||
+            html.match(/Thermal Pad Analysis Tool\s*\((v\d+\.\d+(?:\.\d+)?)\)/i) ||
+            html.match(/id=["']appVersionBadge["'][^>]*>[^v]*(v\d+\.\d+(?:\.\d+)?)/i);
           if (match && match[1]) {
             const remoteVer = match[1];
             if (compareSemver(remoteVer, CURRENT_APP_VERSION) > 0) {

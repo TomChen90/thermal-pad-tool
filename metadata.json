@@ -1,0 +1,5 @@
+{
+  "name": "Thermal Pad Analysis Tool",
+  "description": "導熱墊公差堆疊、壓縮應力與熱阻評估系統 (ME / Thermal Engineering)",
+  "requestFramePermissions": []
+}
