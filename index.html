@@ -156,10 +156,10 @@
   </header>
 
   <!-- Main Workstation Grid: Left Sidebar + Right Content Area -->
-  <main class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[450px_1fr] overflow-y-auto lg:overflow-hidden">
+  <main class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-[470px_1fr] xl:grid-cols-[540px_1fr] 2xl:grid-cols-[620px_1fr] overflow-y-auto lg:overflow-hidden">
 
     <!-- Left Input & Configuration Sidebar -->
-    <aside class="bg-[#14161a] border-b lg:border-b-0 lg:border-r border-white/10 lg:overflow-y-auto p-5 space-y-6">
+    <aside class="bg-[#14161a] border-b lg:border-b-0 lg:border-r border-white/10 lg:overflow-y-auto p-5 lg:p-6 space-y-6">
 
       <!-- 01: Heatsink Structure & Stack-up Analysis Model -->
       <section class="space-y-3">
@@ -305,8 +305,12 @@
 
         <!-- Engineering Threshold Limits -->
         <div class="pt-1">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-medium text-[#e2e4e9]/60">設計規格上下限（留空自動套用曲線範圍）</span>
+          <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+            <span class="text-[11px] font-medium text-[#e2e4e9]/60">設計規格上下限（留空套用曲線範圍）</span>
+            <label id="allowLowExtrapLabel" class="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#e2e4e9]/70 cursor-pointer select-none px-2 py-0.5 rounded-[5px] bg-[#1c1f24] border border-white/10 hover:border-amber-500/40 transition whitespace-nowrap" title="預設關閉（嚴格模式）：Min CR 低於規格書曲線最小測試點一律判定 FAIL。勾選開啟後，低於曲線下限將降級為 WARNING（以初段斜率保守外推熱阻，且評分封頂 69.9 分）。">
+              <input type="checkbox" id="toggleAllowLowExtrap" class="rounded border-white/20 bg-[#14161a] text-amber-500 focus:ring-amber-500">
+              <span>允許低端外插</span>
+            </label>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
@@ -503,8 +507,8 @@
     <div class="bg-[#0b0c0e] lg:overflow-y-auto p-5 sm:p-6 space-y-5">
 
       <!-- Verdict Status Banner (Variation 5 Hero Score Ring + Verdict) -->
-      <div id="verdictBanner" class="rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-[#4f46e5]/30">
-        <div class="flex items-center gap-4 min-w-0">
+      <div id="verdictBanner" class="rounded-[12px] p-5 border flex items-center justify-between gap-4 transition-all duration-200 bg-[#14161a] border-[#4f46e5]/30">
+        <div class="flex items-center gap-4 min-w-0 flex-1">
           <!-- Circular Score / Status Ring -->
           <div id="verdictIconBg" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-[#4f46e5] bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-[#4f46e5]">
             <i id="verdictIcon" data-lucide="info" class="w-6 h-6"></i>
@@ -512,9 +516,9 @@
               <span id="verdictScoreText">--</span>
             </span>
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="text-[11px] font-mono font-bold tracking-wider text-[#4f46e5]" id="verdictTag">選型評估結果</div>
-            <div class="text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5 tabular-nums" id="verdictTitle">PASS - 設計安全</div>
+            <div class="text-sm sm:text-[15px] font-bold text-[#e2e4e9] mt-0.5 tabular-nums truncate" id="verdictTitle">PASS - 設計安全</div>
             <p class="text-xs text-[#e2e4e9]/65 mt-1 leading-relaxed" id="verdictDesc">所有幾何與熱傳壓力指標均符合工程標準規範（安全餘裕 &gt; 20%）。</p>
           </div>
         </div>
@@ -612,12 +616,12 @@
         <!-- Card 2: Compression Ratio (%) -->
         <div class="bg-[#14161a] border border-white/10 rounded-[12px] p-4 flex flex-col justify-between space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] font-mono text-[#e2e4e9]/60 flex items-center gap-2 whitespace-nowrap">
+            <div class="text-[11px] font-mono text-[#e2e4e9]/60 flex items-center gap-1.5 whitespace-nowrap min-w-0">
               <span>RATIO CR (%)</span>
               <span class="text-[#e2e4e9]/30">·</span>
-              <span id="crDenomSubtitle" class="text-emerald-400/90">CR = X / D_nom</span>
+              <span id="crDenomSubtitle" class="text-emerald-400/90 truncate">CR = X / D_nom</span>
             </div>
-            <button id="toggleFormulaCrBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1c1f24] hover:bg-white/10 border border-white/10 text-[#e2e4e9]/75 text-[11px] font-medium transition whitespace-nowrap">
+            <button id="toggleFormulaCrBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1c1f24] hover:bg-white/10 border border-white/10 text-[#e2e4e9]/75 text-[11px] font-medium transition whitespace-nowrap shrink-0">
               <span>公式</span>
               <i data-lucide="help-circle" class="w-3 h-3"></i>
             </button>
@@ -626,16 +630,19 @@
           <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
             <div class="bg-[#1c1f24] px-2.5 py-2 rounded-[8px] border border-white/[0.06]">
               <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Min</div>
-              <div class="text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMinCR">21%</div>
+              <div class="text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMinCR">21.0%</div>
             </div>
             <div class="bg-emerald-500/10 px-2.5 py-2 rounded-[8px] border border-emerald-500/30">
               <div class="text-[10px] text-emerald-300 font-sans font-semibold">Nom</div>
-              <div class="text-lg font-bold text-emerald-400 mt-0.5" id="resNomCR">35%</div>
+              <div class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5" id="resNomCR">35.0%</div>
             </div>
             <div class="bg-[#1c1f24] px-2.5 py-2 rounded-[8px] border border-white/[0.06]">
               <div class="text-[10px] text-[#e2e4e9]/50 font-sans">Max</div>
-              <div class="text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMaxCR">46%</div>
+              <div class="text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5" id="resMaxCR">46.0%</div>
             </div>
+          </div>
+          <div id="crCurveRangeNote" class="text-[10px] font-mono text-[#e2e4e9]/45 flex items-center justify-between">
+            <span>曲線測試範圍: -</span>
           </div>
         </div>
 
@@ -1434,9 +1441,9 @@
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
             <li><strong class="text-slate-100">步驟 1（機構結構與公差模型 — <span class="text-emerald-300">推薦預設 RSS + D_nom</span>）</strong>：選擇散熱片型態（<strong>平板 Flat</strong>、<strong>下凸 -A</strong> 縮減間隙、<strong>上凹 +A</strong> 增加間隙）。系統預設採用工程實務最推薦的 <strong class="text-indigo-300">RSS（均方根統計公差）</strong> 搭配 <strong class="text-emerald-300">D_nom（標稱厚度分母）</strong>，避免多個獨立零件極值同時發生的過度保守估算，並與原廠規格書測試定義對齊；若有特殊極嚴苛規範亦可手動切換為 Worst-Case 或 D_modify。</li>
-            <li><strong class="text-slate-100">步驟 2（尺寸鏈與設計規格上下限）</strong>：輸入 A（HS 台階）、B（螺柱/Nut 高度）、C（晶片總高度）、E（額外間隙或 PCB 翹曲），以及該晶片的壓縮率上下限、最大承受壓力 (PSI) 與最差熱阻上限 (R<sub>max</sub>)。右上角可切換「±對稱同步」或「±獨立公差」。</li>
-            <li><strong class="text-slate-100">多組機構管理（Main / Second Source）</strong>：點擊「<strong>存為機構條件</strong>」可保存多組不同公差或上限的機構條件（點擊標籤上的鉛筆可重新命名；點擊標籤可回填至主畫面修改，再按「<strong>更新</strong>」覆寫）。</li>
-            <li><strong class="text-slate-100">步驟 3（選料與跨組智慧交集搜尋）</strong>：可直接下拉選擇料號，或點擊「<strong>自動搜尋通過 PAD</strong>」；當已儲存多組機構條件時，系統預設勾選「<strong>跨組交集</strong>」，自動篩選出<strong>所有機構組別皆通過</strong>的共用料號並依「綜合適配度評分 (1~99分)」排序推薦。</li>
+            <li><strong class="text-slate-100">步驟 2（尺寸鏈與設計規格上下限）</strong>：輸入 A（HS 台階）、B（柱高 / Standoff）、C（晶片總高度）、E（額外間隙或 PCB 翹曲），以及該晶片的壓縮率上下限、最大承受壓力 (PSI) 與最差熱阻上限 (R<sub>max</sub>)。右上角可切換「±對稱同步」或「±獨立公差」；規格上下限右側提供「<strong>允許低端外插</strong>」開關（預設關閉嚴格防呆）。</li>
+            <li><strong class="text-slate-100">多組機構管理（Main / Second Source）</strong>：點擊「<strong>存為機構條件</strong>」可保存多組不同公差或上限的機構條件（點擊標籤上的鉛筆可重新命名；點擊標籤可回填至主畫面修改，再按「<strong>更新此條件</strong>」覆寫）。</li>
+            <li><strong class="text-slate-100">步驟 3（選料與跨組智慧交集搜尋）</strong>：選定料號後，頂部評估橫幅會優先顯示所選 Pad 料號、標稱壓縮量與 <code class="text-emerald-300">Min · Nom · Max</code> 壓縮率區間，下方卡片亦以三欄並排呈現；點擊「<strong>自動搜尋通過 PAD</strong>」時（多組機構預設開啟「<strong>跨組交集</strong>」），系統會篩選所有機構組別皆通過的共用料號並依「綜合適配度評分 (1~99分)」排序推薦。</li>
           </ul>
         </section>
 
@@ -1446,19 +1453,19 @@
             <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] flex items-center justify-center font-mono">2</span>
             機構尺寸逆向最佳化引擎（v5.0）
           </h4>
-          <p class="text-slate-300">當機構尚在設計階段、或既有 Gap 找不到合適 PAD 時，點擊步驟 2 下方的「<strong>機構尺寸最佳化（自動反推 Nut B / HS Step A）</strong>」可啟動逆向搜尋引擎：</p>
+          <p class="text-slate-300">當機構尚在設計階段、或既有 Gap 找不到合適 PAD 時，點擊步驟 2 下方的「<strong>機構尺寸最佳化（反推 Nut B / HS Step A）</strong>」可啟動逆向搜尋引擎：</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
-              <div class="font-bold text-sky-300">模式 1：調整 Nut 高度 B</div>
-              <p class="text-[11px] text-slate-400">固定目前 HS 台階 A 與晶片 C，依指定 CNC 步進（0.01 / 0.05 / 0.10 mm）掃描最佳螺柱高度 B 與最適配 PAD 組合。</p>
+              <div class="font-bold text-sky-300">模式 1：調整柱高 B</div>
+              <p class="text-[11px] text-slate-400">固定目前 HS 台階 A 與晶片 C，依指定 CNC 步進（0.01 / 0.05 / 0.10 mm）掃描最佳柱高 B 與最適配 PAD 組合。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="font-bold text-amber-300">模式 2：調整 HS 台階 A</div>
-              <p class="text-[11px] text-slate-400">固定 Nut 高度 B，自動在 ±A 範圍內搜尋最佳下凸 (-A) 或上凹 (+A) 加工深度，找出最佳熱阻與應力平衡點。</p>
+              <p class="text-[11px] text-slate-400">固定柱高 B，自動在 ±A 範圍內搜尋最佳下凸 (-A) 或上凹 (+A) 加工深度，找出最佳熱阻與應力平衡點。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="font-bold text-emerald-300">模式 3：多 Chip 共用 B + 各自 A</div>
-              <p class="text-[11px] text-slate-400">針對已存的多顆晶片條件，自動尋找<strong>共用同一 Nut 高度 B</strong> 且各自搭配最佳 HS Step A 的方案；預設開啟「<strong>共用同一款 PAD 料號 (BOM 歸一化)</strong>」。</p>
+              <p class="text-[11px] text-slate-400">針對已存的多顆晶片條件，自動尋找<strong>共用同一柱高 B</strong> 且各自搭配最佳 HS Step A 的方案；預設開啟「<strong>共用同一款 PAD 料號 (BOM 歸一化)</strong>」。</p>
             </div>
           </div>
         </section>
@@ -1470,9 +1477,9 @@
             工程規格判定基準 (PASS / WARNING / FAIL)
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
-            <li><span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px] mr-1">FAIL</span><strong>不相容 / 超出規格</strong>：最小壓縮量 <code class="text-rose-300">Min X ≤ 0</code>（脫壓無接觸）、最大壓縮率超出規格書曲線最大測試點（達壓縮極限且曲線截斷），或任一指標超出使用者設定的設計上下限。</li>
-            <li><span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] mr-1">WARNING</span><strong>警告邊界</strong>：所有指標皆未超標，但已進入設計上限的 <strong class="text-amber-300">80% 警戒區</strong>，或最小壓縮率低於 <strong class="text-amber-300">下限 + 10%</strong>（如設定下限 10% 時，低於 20% 即警戒），或最小壓縮率低於規格書最小測試點（端點保守截取）。</li>
-            <li><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1">PASS</span><strong>設計安全</strong>：壓縮量、壓縮率區間、最大反推應力與最差熱阻皆具備充足安全餘裕。</li>
+            <li><span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px] mr-1">FAIL</span><strong>不相容 / 超出規格</strong>：最小壓縮量 <code class="text-rose-300">Min X ≤ 0</code>（脫壓無接觸）、最大壓縮率超出規格書曲線最大測試點（達壓縮極限且曲線截斷）、未勾選「允許低端外插」時 <code class="text-rose-300">Min CR</code> 低於規格書壓力／熱阻曲線最小測試點（即使手動調低壓縮率下限亦一律判定 FAIL），或任一指標（包含低壓保守外推後的預估熱阻）超出設計上下限。</li>
+            <li><span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] mr-1">WARNING</span><strong>警告邊界</strong>：所有指標皆未超標，但已進入設計上限的 <strong class="text-amber-300">80% 警戒區</strong>、最小壓縮率低於 <strong class="text-amber-300">下限 + 10%</strong>（如設定下限 10% 時，低於 20% 即警戒），或已勾選「<strong class="text-amber-300">允許低端外插</strong>」使低於曲線最小測試點的方案降級為外插警示（系統會標示 <code class="text-amber-300">&gt; 端點值*</code> 與外推預估熱阻）。</li>
+            <li><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1">PASS</span><strong>設計安全</strong>：壓縮量、壓縮率區間、最大反推應力與最差熱阻皆具備充足安全餘裕，且完全位於規格書實測曲線範圍內。</li>
           </ul>
         </section>
 
@@ -1482,35 +1489,35 @@
             <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] flex items-center justify-center font-mono">4</span>
             綜合適配度評分標準 (1～99 分制連續扣分模型)
           </h4>
-          <p class="text-slate-300">主畫面判定橫幅、「自動搜尋通過 PAD」與「機構尺寸逆向最佳化」均採用統一的 <strong class="text-white">100 分基準連續扣分模型</strong>（最終分數限制於 <code class="text-amber-300">1.0 ～ 99.9 分</code>），依下列 4 項工程指標進行量化評估：</p>
+          <p class="text-slate-300">主畫面判定橫幅、「自動搜尋通過 PAD」與「機構尺寸逆向最佳化」均採用統一的 <strong class="text-white">100 分基準連續扣分模型</strong>（最終分數限制於 <code class="text-amber-300">1.0 ～ 99.9 分</code>），當落入 <strong>WARNING</strong> 區間時會依下列 4 項指標連續扣分：</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-0.5">
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-sky-300">1. 熱阻裕度表現 (最高扣 38～45 分)</span>
+                <span class="font-bold text-sky-300">1. 熱阻裕度表現 (最高扣 38～45.6 分)</span>
                 <span class="text-[10px] font-mono text-sky-400/80">散熱效能優先</span>
               </div>
-              <p class="text-[11px] text-slate-400">依最差熱阻 <code class="text-slate-200">Rmax</code> 佔熱阻上限之比例連續扣分（<code class="text-slate-200">(Rmax / 上限) × 38</code>，最高扣 45.6 分；若未設熱阻上限，則依同批候選料號相對區間正規化或依實測熱阻扣分），確保散熱裕度最大化。</p>
+              <p class="text-[11px] text-slate-400">依有效最差熱阻 <code class="text-slate-200">R_eff</code>（低於熱阻下限時採低壓斜率保守外推值）佔熱阻上限之比例連續扣分：<code class="text-slate-200">(R_eff / 上限) × 38</code>（達 80% 警戒已扣 30.4 分，最高扣 45.6 分；未設上限時則依同批候選區間正規化）。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-amber-300">2. 結構應力保護 (最高扣 28 分)</span>
                 <span class="text-[10px] font-mono text-amber-400/80">≤65%零扣分 / &gt;80%加速</span>
               </div>
-              <p class="text-[11px] text-slate-400">當 <code class="text-slate-200">Max PSI</code> ≤ 壓力上限 <strong class="text-slate-200">65%</strong> 時<strong class="text-emerald-300">完全不扣分（0 分）</strong>；介於 65%～80% 之間輕微線性扣分（0～6 分）；超過上限 <strong class="text-amber-300">80% 警戒線</strong>後加速扣分（6～28 分）。</p>
+              <p class="text-[11px] text-slate-400">當 <code class="text-slate-200">Max PSI</code> ≤ 壓力上限 <strong class="text-slate-200">65%</strong> 時<strong class="text-emerald-300">扣 0 分</strong>；65%～80% 線性扣 <code class="text-slate-200">0～6 分</code>；超過 <strong class="text-amber-300">80% WARNING 線</strong>後依 <code class="text-slate-200">6 + [(比例 - 0.80) / 0.20] × 22</code> 加速扣至 28 分。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-emerald-300">3. 壓縮率區間平衡 (最高扣 30 分)</span>
                 <span class="text-[10px] font-mono text-emerald-400/80">上限80% / 下限+10%</span>
               </div>
-              <p class="text-[11px] text-slate-400">位於安全區間內完全不扣分；僅當 <code class="text-slate-200">Max CR</code> 超過上限 80%（最高扣 18 分）或 <code class="text-slate-200">Min CR</code> 低於 <code class="text-slate-200">下限 + 10%</code> 緩衝線（最高扣 12 分）時，才依偏離程度連續扣分。</p>
+              <p class="text-[11px] text-slate-400">安全區內扣 0 分；進入 WARNING 邊界時連續扣分：<code class="text-slate-200">Max CR &gt; 上限 80%</code> 依 <code class="text-slate-200">[(比例 - 0.80) / 0.20] × 18</code> 扣 0～18 分；<code class="text-slate-200">Min CR &lt; 下限 + 10%</code> 依 <code class="text-slate-200">[(下限+10 - MinCR) / 10] × 12</code> 扣 0～12 分。</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-rose-300">4. 低端外插保守修正 (扣 8～20 分)</span>
-                <span class="text-[10px] font-mono text-rose-400/80">防呆低壓風險</span>
+                <span class="font-bold text-rose-300">4. 低端外插保守修正 (扣 8～20 分｜封頂 69.9)</span>
+                <span class="text-[10px] font-mono text-rose-400/80">僅於開啟外插時啟用</span>
               </div>
-              <p class="text-[11px] text-slate-400">若 <code class="text-slate-200">Min CR</code> 低於規格書最低測試點，系統先依曲線初段斜率保守外推計算高熱阻進行評分，並依偏離程度額外扣 <strong class="text-rose-300">8～20 分</strong>，防止誤選接觸不良的過薄墊片。</p>
+              <p class="text-[11px] text-slate-400">僅在勾選「<strong class="text-amber-300">允許低端外插</strong>」後啟用（未勾選時一律判 FAIL）。若兩條曲線下限不同步，系統取<strong class="text-slate-200">實際受限的較高下限</strong>計算偏離率，依 <code class="text-slate-200">8 + [(測試下限 - Min CR) / 測試下限] × 16</code> 額外扣 <strong class="text-rose-300">8～20 分</strong>，並強制總分<strong class="text-rose-300">最高封頂 69.9 分</strong>，確保永遠排在曲線內 PASS 料號之後。</p>
             </div>
           </div>
           <div class="text-[11px] text-slate-400 pt-1">
@@ -1522,13 +1529,14 @@
         <section class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
           <h4 class="text-sm font-bold text-indigo-300 flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] flex items-center justify-center font-mono">5</span>
-            核心工程公式與單位換算工具
+            核心工程公式、功耗溫升與單位換算工具
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
             <li><strong class="text-slate-100">壓縮量 (X)</strong>：<code class="text-indigo-300">Nom Gap = B - C + E ± A</code>（下凸取 -A、上凹取 +A、平板 A=0），標稱壓縮量 <code class="text-indigo-300">Nom X = D - Nom Gap</code>；預設以 <strong>RSS</strong> 合成總疊加公差。</li>
             <li><strong class="text-slate-100">壓縮率 (CR) 分母模式</strong>：推薦預設 <code class="text-emerald-300">D_nom</code>（標稱分母：<code class="text-slate-200">CR = X / D_nom</code>，與原廠 Datasheet 測試基準一致）；亦可切換為 <code class="text-slate-300">D_modify</code>（修正實際分母：<code class="text-slate-200">Min CR = Min X / D_min</code>、<code class="text-slate-200">Max CR = Max X / D_max</code>）。</li>
-            <li><strong class="text-slate-100">曲線內插與等效熱導率 (k<sub>eff</sub>)</strong>：以 Max CR 查壓力曲線得 Max PSI；以 Min CR（最鬆狀態）查熱阻曲線得最差熱阻 R<sub>max</sub>；實際等效熱導率 <code class="text-indigo-300">k_eff = (BLT_mm × 10) / Rth_(cm²·K/W)</code>，反映含接觸熱阻的真實傳熱表現。</li>
-            <li><strong class="text-slate-100">步驟 4（接觸面積與即時單位換算）</strong>：輸入晶片長寬 (L × W) 後，可即時雙向換算 <strong>PSI / kPa / kgf/cm²</strong>、由<strong>總鎖附力 (kgf / N / lbf) 反推壓力</strong>，以及 <strong>cm²·K/W / in²·°C/W / °C/W (總熱阻)</strong>，並自動同步至設計上限。</li>
+            <li><strong class="text-slate-100">曲線內插與等效熱導率 (k<sub>eff</sub>)</strong>：以 Max CR 查壓力曲線得 Max PSI；以 Min CR（最鬆狀態）查熱阻曲線得最差熱阻 R<sub>max</sub>；實際等效熱導率 <code class="text-indigo-300">k_eff = (BLT_mm × 10) / Rth_(cm²·K/W)</code>。卡片右上可切換 <strong>Nom</strong> 或 <strong>Max BLT</strong> 檢視（未選料時亦可預覽標稱／最大間隙）。</li>
+            <li><strong class="text-slate-100">步驟 4（面積、功耗溫升與單位換算）</strong>：輸入晶片長寬 (<code class="text-slate-200">L × W</code>) 與功耗 <code class="text-rose-300">P (W)</code>，即時計算<strong>熱通量 q</strong> (<code class="text-slate-200">P / Area</code>)、<strong>總熱阻 R<sub>tot</sub></strong> (<code class="text-slate-200">Rth / Area</code>) 與<strong>標稱／最差溫升 ΔT</strong> (<code class="text-slate-200">R<sub>tot</sub> × P</code>)，並同步顯示於最差熱阻卡片與公式明細。</li>
+            <li><strong class="text-slate-100">單位換算與同步開關</strong>：支援 <strong>PSI / kPa / kgf/cm²</strong>、<strong>總鎖附力反推壓力</strong> 及 <strong>cm²·K/W / in²·°C/W / °C/W</strong> 即時互轉；點擊右側「<strong>自動同步上限 / 不同步上限 (僅試算)</strong>」按鈕，可自由決定是否將換算值同步覆寫第 02 區上限。</li>
           </ul>
         </section>
 
@@ -1536,12 +1544,13 @@
         <section class="bg-slate-950/70 border border-purple-500/30 rounded-xl p-4 space-y-2">
           <h4 class="text-sm font-bold text-purple-300 flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] flex items-center justify-center font-mono">6</span>
-            AI 匯入 PDF 建檔、材料庫與分組報告匯出
+            AI 匯入 PDF 建檔、專案檔備份與分組報告匯出
           </h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+            <li><strong class="text-slate-100">專案檔備份與還原（匯出／匯入專案 JSON）</strong>：第 01 區頂部提供「<strong>匯出專案</strong>」與「<strong>匯入專案</strong>」按鈕，可將目前尺寸鏈、多組機構條件、面積功耗設定、自訂材料庫與報告快照保存為 <code class="text-indigo-300">.json</code> 檔，跨裝置開啟即可完整還原作業進度。</li>
             <li><strong class="text-slate-100">AI 匯入 PDF</strong>：上傳原廠 Datasheet 後勾選含有物性表與曲線圖的 1～2 頁，Gemini 視覺模型會自動拆解多厚度 SKU、進行像素級雙軸座標讀值，並將 kPa / MPa / in²·°C/W 統一換算為標準單位；核對右側雙軸曲線圖無誤後可一鍵安全合併寫入 Google Sheets 雲端材料庫。</li>
             <li><strong class="text-slate-100">材料庫管理</strong>：支援依「品牌 + 系列」折疊檢視、手動新增/編輯料號，並可直接從 Excel 複製多列曲線數據貼上；上傳覆寫雲端前會自動執行差異比對確認。</li>
-            <li><strong class="text-slate-100">報告預覽與分組 CSV 匯出</strong>：將各組評估方案「加入報告」後，系統會自動依<strong>相同機構條件 (A/B/C/E 與規格上限)</strong> 歸類分組（可自訂組別名稱），匯出結構清晰、不重複冗餘的工程比較報表。</li>
+            <li><strong class="text-slate-100">報告預覽與分組 CSV 匯出</strong>：一鍵加入時可自由勾選是否「<strong>包含 WARNING (警戒邊界)</strong>」；系統會依<strong>相同機構條件 (A/B/C/E 與規格上限)</strong> 自動歸類分組（可自訂組別名稱），匯出結構清晰的分組精簡 CSV 報表。</li>
           </ul>
         </section>
 
@@ -1718,6 +1727,7 @@
       analysisMode: 'RSS',
       crDenomMode: 'NOM',
       symTolMode: true,
+      allowLowExtrapolation: false,
       convAutoSyncLimit: true,
       chartViewMode: 'RTH',
       keffBltMode: 'NOM',
@@ -1825,28 +1835,31 @@
       if (pairs.length === 0) {
         return { value: 0, clamped: 'none', minBound: 0, maxBound: 0, formulaText: '無有效曲線數據' };
       }
+      const EPS = 1e-6;
       const minBound = pairs[0].x;
       const maxBound = pairs[pairs.length - 1].x;
 
-      if (targetX <= minBound) {
+      if (targetX <= minBound + EPS) {
+        const isClampedLow = targetX < minBound - EPS;
         return {
           value: pairs[0].y,
-          clamped: targetX < minBound ? 'low' : 'none',
+          clamped: isClampedLow ? 'low' : 'none',
           minBound,
           maxBound,
-          formulaText: targetX < minBound
+          formulaText: isClampedLow
             ? `目標 ${targetX.toFixed(1)}% < 曲線最小測試點 ${minBound.toFixed(1)}%，取端點值 = ${pairs[0].y.toFixed(2)}`
             : `命中曲線端點 (${minBound.toFixed(1)}%, ${pairs[0].y.toFixed(2)})`
         };
       }
-      if (targetX >= maxBound) {
+      if (targetX >= maxBound - EPS) {
         const last = pairs[pairs.length - 1];
+        const isClampedHigh = targetX > maxBound + EPS;
         return {
           value: last.y,
-          clamped: targetX > maxBound ? 'high' : 'none',
+          clamped: isClampedHigh ? 'high' : 'none',
           minBound,
           maxBound,
-          formulaText: targetX > maxBound
+          formulaText: isClampedHigh
             ? `目標 ${targetX.toFixed(1)}% > 曲線最大測試點 ${maxBound.toFixed(1)}%，取端點值 = ${last.y.toFixed(2)}`
             : `命中曲線端點 (${maxBound.toFixed(1)}%, ${last.y.toFixed(2)})`
         };
@@ -1984,10 +1997,14 @@
       const keffNom = rthNom > 0 ? (bltNom * 10) / rthNom : 0;
       const keffWorst = rthWorst > 0 ? (bltWorst * 10) / rthWorst : 0;
 
+      const allowLowExtrap = Boolean(ctx?.allowLowExtrapolation ?? state.allowLowExtrapolation);
       const isAboveCurveMax = psiMaxInterp.clamped === 'high';
       const isRthWorstAboveCurveMax = rthWorstInterp.clamped === 'high';
-      const isBelowCurveMin = psiMinInterp.clamped === 'low' || rthWorstInterp.clamped === 'low';
+      const isPsiBelowCurveMin = psiMinInterp.clamped === 'low';
+      const isRthBelowCurveMin = rthWorstInterp.clamped === 'low';
+      const isBelowCurveMin = isPsiBelowCurveMin || isRthBelowCurveMin;
       const isOutOfCurveRange = isAboveCurveMax || isBelowCurveMin;
+      const conservativeRth = getConservativeRthForScoring({ rthWorst, rthWorstInterp, mat, compMinPct });
 
       const failReasons = [];
       const warnReasons = [];
@@ -1997,21 +2014,24 @@
       const minCompTag = effComp.isAutoMin ? '規格書曲線下限' : '下限';
       const maxCompTag = effComp.isAutoMax ? '規格書曲線上限' : '上限';
 
+      const CR_EPS = 1e-6;
       if (minX <= 0) {
         failReasons.push(`最小壓縮量 Min X=${minX.toFixed(3)}mm ≤ 0（可能脫壓無接觸）`);
       }
       if (isAboveCurveMax) {
         failReasons.push(`最大壓縮率 ${compMaxPct.toFixed(1)}% 超出規格書測試上限 ${psiMaxInterp.maxBound.toFixed(1)}%（實際壓力 > ${psiMax.toFixed(1)} PSI，數值已達端點截斷）`);
       }
-      if (effMinComp !== null && compMinPct < effMinComp) {
-        failReasons.push(`最小壓縮率 ${compMinPct.toFixed(1)}% < ${minCompTag} ${effMinComp.toFixed(1)}%`);
-      } else if (effMinComp !== null && compMinPct < effMinComp + 10) {
+      if (effMinComp !== null && compMinPct < effMinComp - CR_EPS) {
+        if (!effComp.isAutoMin || (!allowLowExtrap && !isBelowCurveMin)) {
+          failReasons.push(`最小壓縮率 ${compMinPct.toFixed(1)}% < ${minCompTag} ${effMinComp.toFixed(1)}%`);
+        }
+      } else if (effMinComp !== null && compMinPct < effMinComp + 10 - CR_EPS) {
         warnReasons.push(`最小壓縮率 ${compMinPct.toFixed(1)}% 低於安全緩衝線 (${minCompTag} ${effMinComp.toFixed(1)}% + 10% = ${(effMinComp + 10).toFixed(1)}%)`);
       }
 
-      if (effMaxComp !== null && compMaxPct > effMaxComp) {
+      if (effMaxComp !== null && compMaxPct > effMaxComp + CR_EPS) {
         failReasons.push(`最大壓縮率 ${compMaxPct.toFixed(1)}% > ${maxCompTag} ${effMaxComp.toFixed(1)}%`);
-      } else if (effMaxComp !== null && compMaxPct > effMaxComp * 0.8) {
+      } else if (effMaxComp !== null && compMaxPct > effMaxComp * 0.8 + CR_EPS) {
         warnReasons.push(`最大壓縮率 ${compMaxPct.toFixed(1)}% 達${maxCompTag} 80% 警戒區 (${(effMaxComp * 0.8).toFixed(1)}%)`);
       }
 
@@ -2023,11 +2043,26 @@
 
       if (limits.maxRth !== null && rthWorst > limits.maxRth) {
         failReasons.push(`最差熱阻 ${rthWorst.toFixed(2)} > 上限 ${limits.maxRth.toFixed(2)} cm²·K/W`);
+      } else if (limits.maxRth !== null && isRthBelowCurveMin && conservativeRth > limits.maxRth) {
+        failReasons.push(`低壓外插預估熱阻 ~${conservativeRth.toFixed(2)} > 上限 ${limits.maxRth.toFixed(2)} cm²·K/W（Min CR ${compMinPct.toFixed(1)}% 低於熱阻曲線下限 ${rthWorstInterp.minBound.toFixed(1)}%）`);
       } else if (limits.maxRth !== null && rthWorst > limits.maxRth * 0.8) {
         warnReasons.push(`最差熱阻 ${rthWorst.toFixed(2)} 達上限 80% 警戒區`);
       }
-      if (isBelowCurveMin && !effComp.isAutoMin) {
-        warnReasons.push(`最小壓縮率 ${compMinPct.toFixed(1)}% 低於規格書最小測試點 ${psiMinInterp.minBound.toFixed(1)}%`);
+
+      if (isBelowCurveMin) {
+        if (!allowLowExtrap) {
+          if (isRthBelowCurveMin) {
+            failReasons.push(`最小壓縮率 ${compMinPct.toFixed(1)}% 低於熱阻曲線最小測試點 ${rthWorstInterp.minBound.toFixed(1)}%（真實熱阻 > ${rthWorst.toFixed(2)} cm²·K/W，未開啟「允許低端外插」一律判定 FAIL）`);
+          } else {
+            failReasons.push(`最小壓縮率 ${compMinPct.toFixed(1)}% 低於壓力曲線最小測試點 ${psiMinInterp.minBound.toFixed(1)}%（未開啟「允許低端外插」一律判定 FAIL）`);
+          }
+        } else {
+          if (isRthBelowCurveMin) {
+            warnReasons.push(`低端外插警戒：Min CR (${compMinPct.toFixed(1)}%) 低於熱阻曲線最小測試點 ${rthWorstInterp.minBound.toFixed(1)}%，真實熱阻 > ${rthWorst.toFixed(2)} cm²·K/W（保守外推約 ~${conservativeRth.toFixed(2)}）`);
+          } else {
+            warnReasons.push(`低端外插警戒：Min CR (${compMinPct.toFixed(1)}%) 低於壓力曲線最小測試點 ${psiMinInterp.minBound.toFixed(1)}%`);
+          }
+        }
       }
 
       let status = 'PASS';
@@ -2061,6 +2096,7 @@
         psiMax,
         rthNom,
         rthWorst,
+        conservativeRth,
         bltNom,
         bltWorst,
         keffNom,
@@ -2071,6 +2107,8 @@
         rthWorstInterp,
         isAboveCurveMax,
         isRthWorstAboveCurveMax,
+        isRthBelowCurveMin,
+        isBelowCurveMin,
         isOutOfCurveRange,
         status,
         conciseReason
@@ -2188,7 +2226,10 @@
               borderColor: 'rgba(226, 228, 233, 0.15)',
               borderWidth: 1,
               titleColor: '#e2e4e9',
-              bodyColor: '#cbd0d9'
+              bodyColor: '#cbd0d9',
+              callbacks: {
+                afterLabel: (ctx) => ctx?.raw?._clampNote ? `⚠ ${ctx.raw._clampNote}` : ''
+              }
             }
           },
           scales: {
@@ -2214,6 +2255,7 @@
         hsType: state.hsType,
         analysisMode: state.analysisMode,
         crDenomMode: state.crDenomMode,
+        allowLowExtrapolation: !!state.allowLowExtrapolation,
         dimensions: {
           A: { ...state.dimensions.A },
           B: { ...state.dimensions.B },
@@ -2321,6 +2363,8 @@
             document.getElementById('limitMaxPSI').value = mech.limits.maxPsi ?? '';
             document.getElementById('limitMaxRth').value = mech.limits.maxRth ?? '';
           }
+          state.allowLowExtrapolation = !!mech.allowLowExtrapolation;
+          updateAllowLowExtrapUI();
           renderMechPresetsBar();
           updateAll();
           showToast(`已載入「${mech.name}」，修改參數後點擊「更新『${mech.name}』」即可覆寫儲存`, 'info');
@@ -2435,12 +2479,16 @@
         }
       }
 
-      // 4. 低於規格書最低測試點懲罰（基礎 8 分 + 依偏離曲線最低點的程度動態加扣，上限 20 分）
+      // 4. 低於規格書最低測試點懲罰（基礎 8 分 + 依偏離曲線最低點的程度動態加扣，上限 20 分；並封頂 69.9 分）
       let belowCurveMinPenalty = 0;
+      let hasBelowCurveMin = false;
       if (item.perMech) {
         item.perMech.forEach(p => {
           if (p.evalRes.isBelowCurveMin) {
-            const minBound = p.evalRes.psiMinInterp?.minBound || p.evalRes.rthWorstInterp?.minBound || 10;
+            hasBelowCurveMin = true;
+            const psiMinB = p.evalRes.psiMinInterp?.clamped === 'low' ? (p.evalRes.psiMinInterp?.minBound ?? 0) : 0;
+            const rthMinB = p.evalRes.rthWorstInterp?.clamped === 'low' ? (p.evalRes.rthWorstInterp?.minBound ?? 0) : 0;
+            const minBound = Math.max(psiMinB, rthMinB) || p.evalRes.psiMinInterp?.minBound || p.evalRes.rthWorstInterp?.minBound || 10;
             const gapRatio = minBound > 0 ? Math.max(0, (minBound - p.evalRes.compMinPct) / minBound) : 0;
             belowCurveMinPenalty = Math.max(belowCurveMinPenalty, Math.min(20, 8 + gapRatio * 16));
           }
@@ -2448,7 +2496,8 @@
       }
 
       const rawScore = 100 - rthPenalty - psiPenalty - crPenalty - belowCurveMinPenalty;
-      const score = Number(Math.max(1, Math.min(99.9, rawScore)).toFixed(1));
+      const cappedScore = hasBelowCurveMin ? Math.min(69.9, rawScore) : rawScore;
+      const score = Number(Math.max(1, Math.min(99.9, cappedScore)).toFixed(1));
       return {
         score,
         rawScore,
@@ -2680,13 +2729,28 @@
         if (!isValidNum(d)) return false;
         if (yMode === 'RTH') return isValidNum(rthCm2KW[i]);
         if (yMode === 'KEFF') return isValidNum(rthCm2KW[i]) && Number(rthCm2KW[i]) > 0;
+        if (yMode === 'COMP' && xMode === 'PSI') return isValidNum(pressurePsi[i]);
         return true;
       }).map(Number);
 
+      const validDefForPsi = deflectionPct.filter((d, i) => isValidNum(d) && isValidNum(pressurePsi[i])).map(Number);
       const validDefAll = deflectionPct.filter(isValidNum).map(Number);
       const activeDefBounds = validDefForY.length > 0 ? validDefForY : validDefAll;
-      const curveMinCr = activeDefBounds.length > 0 ? Math.min(...activeDefBounds) : 0;
-      const curveMaxCr = activeDefBounds.length > 0 ? Math.max(...activeDefBounds) : 100;
+      const yCurveMinCr = activeDefBounds.length > 0 ? Math.min(...activeDefBounds) : 0;
+      const yCurveMaxCr = activeDefBounds.length > 0 ? Math.max(...activeDefBounds) : 100;
+      const psiCurveMinCr = validDefForPsi.length > 0 ? Math.min(...validDefForPsi) : yCurveMinCr;
+      const psiCurveMaxCr = validDefForPsi.length > 0 ? Math.max(...validDefForPsi) : yCurveMaxCr;
+
+      let curveMinCr = yCurveMinCr;
+      let curveMaxCr = yCurveMaxCr;
+      if (xMode === 'PSI' && yMode !== 'COMP') {
+        const overlapMin = Math.max(yCurveMinCr, psiCurveMinCr);
+        const overlapMax = Math.min(yCurveMaxCr, psiCurveMaxCr);
+        if (overlapMin <= overlapMax) {
+          curveMinCr = overlapMin;
+          curveMaxCr = overlapMax;
+        }
+      }
       const clampToCurve = (val) => Math.max(curveMinCr, Math.min(curveMaxCr, val));
 
       const minCr = clampToCurve(Math.max(0, res.compMinPct));
@@ -2715,19 +2779,21 @@
         : (yMode === 'COMP' ? 'Compression Ratio (%)' : 'Effective Conductivity k_eff (W/m·K)');
       const xLabel = xMode === 'PSI' ? `Pressure (${psiUnit})` : 'Compression Ratio (%)';
 
+      const CHART_EPS = 1e-6;
+      const isMinClamped = res.compMinPct < curveMinCr - CHART_EPS;
+      const isMaxClamped = res.compMaxPct > curveMaxCr + CHART_EPS;
+
       const opRangeLabel = xMode === 'PSI'
-        ? `運轉區間 (${convertPsiValue(res.psiMin, psiUnit).toFixed(2)} ~ ${res.isAboveCurveMax ? '>' : ''}${convertPsiValue(res.psiMax, psiUnit).toFixed(2)} ${psiUnit})`
+        ? `運轉區間 (${convertPsiValue(res.psiMin, psiUnit).toFixed(2)} ~ ${isMaxClamped ? '>' : ''}${convertPsiValue(res.psiMax, psiUnit).toFixed(2)} ${psiUnit})`
         : `運轉區間 (${minCr.toFixed(1)}% ~ ${maxCr.toFixed(1)}%)`;
 
       const yTitleShort = yMode === 'RTH' ? `熱阻 Rth (${rthUnitLabel})` : (yMode === 'COMP' ? '壓縮率 (%)' : '實際等效熱導率 k_eff (W/m·K)');
       const xTitleShort = xMode === 'PSI' ? '壓力' : '壓縮率';
-      const opColor = res.isAboveCurveMax ? '#f43f5e' : '#f59e0b';
-      const opBgColor = res.isAboveCurveMax ? 'rgba(244, 63, 94, 0.25)' : 'rgba(245, 158, 11, 0.25)';
+      const opColor = isMaxClamped ? '#f43f5e' : '#f59e0b';
+      const opBgColor = isMaxClamped ? 'rgba(244, 63, 94, 0.25)' : 'rgba(245, 158, 11, 0.25)';
 
-      // 偵測是否頂到規格書曲線的最小端點或最大端點，於曲線上該點繪製星號標記
+      // 偵測是否頂到目前顯示曲線的最小端點或最大端點，於曲線上該點繪製星號標記
       const clampedEndpointPoints = [];
-      const isMinClamped = res.psiMinInterp?.clamped === 'low' || res.rthWorstInterp?.clamped === 'low';
-      const isMaxClamped = res.psiMaxInterp?.clamped === 'high' || res.rthWorstInterp?.clamped === 'high';
 
       if (isMinClamped) {
         const pMin = linearInterpolate(curveMinCr, deflectionPct, pressurePsi);
@@ -2736,7 +2802,7 @@
         clampedEndpointPoints.push({
           x: xMode === 'PSI' ? convertPsiValue(pMin, psiUnit) : curveMinCr,
           y: yMode === 'RTH' ? convertRthValue(rMin, rthUnit) : (yMode === 'COMP' ? curveMinCr : kMin),
-          _clampNote: `低於曲線下限 (${curveMinCr.toFixed(1)}%)，頂到最小端點`
+          _clampNote: `Min CR (${res.compMinPct.toFixed(1)}%) 低於曲線下限 (${curveMinCr.toFixed(1)}%)，頂到最小端點`
         });
       }
       if (isMaxClamped) {
@@ -2746,7 +2812,7 @@
         clampedEndpointPoints.push({
           x: xMode === 'PSI' ? convertPsiValue(pMax, psiUnit) : curveMaxCr,
           y: yMode === 'RTH' ? convertRthValue(rMax, rthUnit) : (yMode === 'COMP' ? curveMaxCr : kMax),
-          _clampNote: `超出曲線上限 (${curveMaxCr.toFixed(1)}%)，頂到最大端點`
+          _clampNote: `Max CR (${res.compMaxPct.toFixed(1)}%) 超出曲線上限 (${curveMaxCr.toFixed(1)}%)，頂到最大端點`
         });
       }
 
@@ -2768,14 +2834,14 @@
 
       datasets.push(
         {
-          label: res.isAboveCurveMax ? `${opRangeLabel} [超限截斷]` : opRangeLabel,
+          label: isMaxClamped ? `${opRangeLabel} [超限截斷]` : opRangeLabel,
           data: opCurve,
           showLine: true,
           borderColor: opColor,
           backgroundColor: opBgColor,
           borderWidth: 3.5,
           pointRadius: 4.5,
-          pointBackgroundColor: res.isAboveCurveMax ? '#fb7185' : '#fbbf24',
+          pointBackgroundColor: isMaxClamped ? '#fb7185' : '#fbbf24',
           pointBorderColor: '#ffffff',
           pointBorderWidth: 1.5,
           tension: 0,
@@ -2868,13 +2934,21 @@
       `;
 
       document.getElementById('formulaPrMatTag').innerText = res.mat.partNumber;
-      const dWorstLabel = `Max Gap = Nom Gap(${res.nomGap.toFixed(3)}) + Tol_Gap(${res.gapTolMax.toFixed(3)})`;
       const psiClampNote = res.isAboveCurveMax
         ? `<div class="text-rose-400 text-[11px] font-semibold mt-1">⚠ 注意：Max CR (${res.compMaxPct.toFixed(1)}%) 已超出原廠曲線最大測試點 (${res.psiMaxInterp.maxBound.toFixed(1)}%)，真實應力將急劇飆升且遠大於 ${res.psiMax.toFixed(1)} PSI！</div>`
         : '';
       const rthClampNote = res.isRthWorstAboveCurveMax
         ? `<div class="text-rose-400 text-[11px] font-semibold mt-1">⚠ 注意：Min CR (${res.compMinPct.toFixed(1)}%) 已超出原廠曲線最大測試點 (${res.rthWorstInterp.maxBound.toFixed(1)}%)，此熱阻僅為曲線末端截斷值，不代表安全工作區！</div>`
-        : '';
+        : (res.isRthBelowCurveMin
+          ? `<div class="text-amber-300 text-[11px] font-semibold mt-1">⚠ 注意：Min CR (${res.compMinPct.toFixed(1)}%) 低於熱阻曲線最小測試點 (${res.rthWorstInterp.minBound.toFixed(1)}%)，真實熱阻將大於 ${res.rthWorst.toFixed(2)} cm²·K/W（保守外推約 ~${(res.conservativeRth ?? res.rthWorst).toFixed(2)} cm²·K/W）！</div>`
+          : '');
+      const rthOutOfRange = res.isRthWorstAboveCurveMax || res.isRthBelowCurveMin;
+      const rthBadgeCls = res.isRthWorstAboveCurveMax
+        ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+        : (res.isRthBelowCurveMin ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-sky-500/15 border-sky-500/30 text-sky-300');
+      const rthBadgeText = res.isRthBelowCurveMin
+        ? `> ${res.rthWorst.toFixed(2)}* cm²·K/W`
+        : `${res.rthWorst.toFixed(2)}${res.isRthWorstAboveCurveMax ? '*' : ''} cm²·K/W`;
       document.getElementById('formulaPrContent').innerHTML = `
         <div class="bg-slate-950 border ${res.isAboveCurveMax ? 'border-rose-500/40' : 'border-slate-800/80'} rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="space-y-1">
@@ -2884,20 +2958,13 @@
           </div>
           <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded ${res.isAboveCurveMax ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' : 'bg-amber-500/15 border-amber-500/30 text-amber-300'} border font-bold whitespace-nowrap">${res.isAboveCurveMax ? `> ${res.psiMax.toFixed(1)} PSI (超限)` : `${res.psiMax.toFixed(1)} PSI`}</span>
         </div>
-        <div class="bg-slate-950 border ${res.isRthWorstAboveCurveMax ? 'border-rose-500/40' : 'border-slate-800/80'} rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="bg-slate-950 border ${res.isRthWorstAboveCurveMax ? 'border-rose-500/40' : (res.isRthBelowCurveMin ? 'border-amber-500/40' : 'border-slate-800/80')} rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="space-y-1">
             <div class="text-sky-400 font-bold">2. 最差熱阻 R<sub>max</sub> <span class="text-slate-400 font-normal">[以 Min CR = ${res.compMinPct.toFixed(1)}% 直接查熱阻曲線]</span></div>
             <div class="text-slate-300 text-[11px] leading-relaxed">${res.rthWorstInterp.formulaText}</div>
             ${rthClampNote}
           </div>
-          <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded ${res.isRthWorstAboveCurveMax ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' : 'bg-sky-500/15 border-sky-500/30 text-sky-300'} border font-bold whitespace-nowrap">${res.rthWorst.toFixed(2)}${res.isRthWorstAboveCurveMax ? '*' : ''} cm²·K/W</span>
-        </div>
-        <div class="bg-slate-950 border border-indigo-500/30 rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="space-y-1">
-            <div class="text-indigo-300 font-bold">3. 實際等效熱導率 k<sub>eff</sub> <span class="text-slate-400 font-normal">[BLT<sub>max</sub> = ${dWorstLabel} = ${res.bltWorst.toFixed(3)} mm]</span></div>
-            <div class="text-slate-300 text-[11px] leading-relaxed">k<sub>eff</sub> = (${res.bltWorst.toFixed(3)} mm × 10) ÷ ${res.rthWorst.toFixed(2)} cm²·K/W（規格書標稱 k = ${res.mat.k ?? res.mat.kValue} W/m·K）</div>
-          </div>
-          <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-bold whitespace-nowrap">${res.keffWorst.toFixed(2)} W/m·K</span>
+          <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded ${rthBadgeCls} border font-bold whitespace-nowrap">${rthBadgeText}</span>
         </div>
         ${(() => {
           const ap = getAreaAndPowerDetails();
@@ -2908,7 +2975,7 @@
           return `
         <div class="bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="space-y-1">
-            <div class="text-rose-300 font-bold">4. 功耗溫升預估 ΔT <span class="text-slate-400 font-normal">[${ap.lenMm}×${ap.widMm}mm = ${ap.areaCm2.toFixed(2)} cm², P = ${ap.powerW} W, q = ${ap.heatFlux.toFixed(2)} W/cm²]</span></div>
+            <div class="text-rose-300 font-bold">3. 功耗溫升預估 ΔT <span class="text-slate-400 font-normal">[${ap.lenMm}×${ap.widMm}mm = ${ap.areaCm2.toFixed(2)} cm², P = ${ap.powerW} W, q = ${ap.heatFlux.toFixed(2)} W/cm²]</span></div>
             <div class="text-slate-300 text-[11px] leading-relaxed">R<sub>tot,max</sub> = ${res.rthWorst.toFixed(2)} ÷ ${ap.areaCm2.toFixed(2)} = ${rTotMax.toFixed(3)} °C/W → ΔT<sub>max</sub> = ${rTotMax.toFixed(3)} × ${ap.powerW} = <strong>${dTMax.toFixed(1)} °C</strong>（Nom ΔT = ${dTNom.toFixed(1)} °C）</div>
           </div>
           <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold whitespace-nowrap">+${dTMax.toFixed(1)} °C</span>
@@ -3091,15 +3158,36 @@
         document.getElementById('resMinX').innerText = '-';
         document.getElementById('resNomX').innerText = '-';
         document.getElementById('resMaxX').innerText = '-';
-        document.getElementById('resMinCR').innerText = '-';
-        document.getElementById('resNomCR').innerText = '-';
-        document.getElementById('resMaxCR').innerText = '-';
-        document.getElementById('resMaxPSI').innerText = '-';
+        const minCrEl = document.getElementById('resMinCR');
+        const nomCrEl = document.getElementById('resNomCR');
+        const maxCrEl = document.getElementById('resMaxCR');
+        const crCurveRangeNoteEl = document.getElementById('crCurveRangeNote');
+        minCrEl.innerText = '-';
+        minCrEl.className = 'text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5';
+        nomCrEl.innerText = '-';
+        maxCrEl.innerText = '-';
+        maxCrEl.className = 'text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5';
+        if (crCurveRangeNoteEl) {
+          crCurveRangeNoteEl.innerHTML = '<span>曲線測試範圍: -</span>';
+        }
+        const maxPsiElUn = document.getElementById('resMaxPSI');
+        maxPsiElUn.innerText = '-';
+        maxPsiElUn.className = 'text-xl font-bold text-amber-400 mt-0.5';
+        maxPsiElUn.title = '';
         const minPsiSubEl = document.getElementById('resMinPsiSub');
-        if (minPsiSubEl) minPsiSubEl.innerText = '待選料';
-        document.getElementById('resWorstRth').innerText = '-';
+        if (minPsiSubEl) {
+          minPsiSubEl.innerText = '待選料';
+          minPsiSubEl.className = 'text-[10px] text-[#e2e4e9]/50';
+        }
+        const worstRthElUn = document.getElementById('resWorstRth');
+        worstRthElUn.innerText = '-';
+        worstRthElUn.className = 'text-xl font-bold text-sky-400 mt-0.5';
+        worstRthElUn.title = '';
         const worstRthSubEl = document.getElementById('resWorstRthSub');
-        if (worstRthSubEl) worstRthSubEl.innerText = 'cm²·K/W';
+        if (worstRthSubEl) {
+          worstRthSubEl.innerText = 'cm²·K/W';
+          worstRthSubEl.className = 'text-[10px] text-[#e2e4e9]/50 truncate';
+        }
         const apUnselected = getAreaAndPowerDetails();
         const dtNomEl = document.getElementById('convDeltaTNomVal');
         const dtMaxEl = document.getElementById('convDeltaTMaxVal');
@@ -3177,15 +3265,49 @@
       document.getElementById('resMinX').innerText = res.minX.toFixed(3);
       document.getElementById('resNomX').innerText = res.nomX.toFixed(3);
       document.getElementById('resMaxX').innerText = res.maxX.toFixed(3);
-      document.getElementById('resMinCR').innerText = `${Math.round(res.compMinPct)}%`;
-      document.getElementById('resNomCR').innerText = `${Math.round(res.compNomPct)}%`;
-      document.getElementById('resMaxCR').innerText = `${Math.round(res.compMaxPct)}%`;
+      const minCrEl = document.getElementById('resMinCR');
+      const nomCrEl = document.getElementById('resNomCR');
+      const maxCrEl = document.getElementById('resMaxCR');
+      const crCurveRangeNoteEl = document.getElementById('crCurveRangeNote');
+      minCrEl.innerText = `${res.compMinPct.toFixed(1)}%`;
+      nomCrEl.innerText = `${res.compNomPct.toFixed(1)}%`;
+      maxCrEl.innerText = `${res.compMaxPct.toFixed(1)}%`;
+
+      const psiMinB = res.psiMinInterp?.minBound;
+      const psiMaxB = res.psiMaxInterp?.maxBound;
+      const rthMinB = res.rthWorstInterp?.minBound;
+      const rthMaxB = res.rthWorstInterp?.maxBound;
+      const curveMinAll = (psiMinB !== undefined && rthMinB !== undefined) ? Math.max(psiMinB, rthMinB) : (psiMinB ?? rthMinB ?? 0);
+      const curveMaxAll = (psiMaxB !== undefined && rthMaxB !== undefined) ? Math.min(psiMaxB, rthMaxB) : (psiMaxB ?? rthMaxB ?? 100);
+      const isMinLowClamp = res.psiMinInterp?.clamped === 'low' || res.rthWorstInterp?.clamped === 'low';
+      const isMaxHighClamp = res.psiMaxInterp?.clamped === 'high' || res.rthWorstInterp?.clamped === 'high';
+
+      minCrEl.className = isMinLowClamp
+        ? 'text-base sm:text-lg font-bold text-amber-400 mt-0.5'
+        : 'text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5';
+      maxCrEl.className = isMaxHighClamp
+        ? 'text-base sm:text-lg font-bold text-rose-400 mt-0.5'
+        : 'text-base sm:text-lg font-bold text-[#e2e4e9] mt-0.5';
+
+      if (crCurveRangeNoteEl) {
+        const rangeStr = `${curveMinAll.toFixed(1)}% ~ ${curveMaxAll.toFixed(1)}%`;
+        const clampStatus = isMaxHighClamp
+          ? `<span class="text-rose-400 font-semibold">超出上限 ${curveMaxAll.toFixed(1)}%</span>`
+          : (isMinLowClamp ? `<span class="text-amber-400 font-semibold">低於下限 ${curveMinAll.toFixed(1)}%</span>` : '<span class="text-emerald-400/80">曲線範圍內</span>');
+        crCurveRangeNoteEl.innerHTML = `<span>曲線測試範圍: ${rangeStr}</span>${clampStatus}`;
+      }
 
       const maxPsiEl = document.getElementById('resMaxPSI');
+      const isPsiOverSpec = state.limits.maxPsi !== null && res.psiMax > state.limits.maxPsi;
+      const isPsiWarnSpec = state.limits.maxPsi !== null && res.psiMax > state.limits.maxPsi * 0.8;
       if (res.isAboveCurveMax) {
         maxPsiEl.innerText = `> ${res.psiMax.toFixed(1)}*`;
         maxPsiEl.className = 'text-xl font-bold text-rose-400 mt-0.5';
         maxPsiEl.title = `Max CR (${res.compMaxPct.toFixed(1)}%) 已超出規格書最大測試點 (${res.psiMaxInterp.maxBound.toFixed(1)}%)，數值為曲線端點截斷值`;
+      } else if (isPsiOverSpec) {
+        maxPsiEl.innerText = res.psiMax.toFixed(1);
+        maxPsiEl.className = 'text-xl font-bold text-rose-400 mt-0.5';
+        maxPsiEl.title = `Max 受力 ${res.psiMax.toFixed(1)} PSI 已超過上限 ${state.limits.maxPsi} PSI`;
       } else {
         maxPsiEl.innerText = res.psiMax.toFixed(1);
         maxPsiEl.className = 'text-xl font-bold text-amber-400 mt-0.5';
@@ -3196,15 +3318,33 @@
       if (minPsiSubEl) {
         minPsiSubEl.innerText = res.isAboveCurveMax
           ? '⚠ 超出曲線上限，數值失真'
-          : `Min: ${res.psiMin.toFixed(1)} PSI`;
-        minPsiSubEl.className = res.isAboveCurveMax ? 'text-[10px] text-rose-400 font-medium' : 'text-[10px] text-[#e2e4e9]/50';
+          : (isPsiOverSpec ? `✖ 超出上限 ${state.limits.maxPsi} PSI` : `Min: ${res.psiMin.toFixed(1)} PSI`);
+        minPsiSubEl.className = (res.isAboveCurveMax || isPsiOverSpec)
+          ? 'text-[10px] text-rose-400 font-medium'
+          : 'text-[10px] text-[#e2e4e9]/50';
       }
 
+      const isRthOverSpec = state.limits.maxRth !== null && (res.rthWorst > state.limits.maxRth || (res.isRthBelowCurveMin && (res.conservativeRth ?? res.rthWorst) > state.limits.maxRth));
+      const isRthWarnSpec = state.limits.maxRth !== null && res.rthWorst > state.limits.maxRth * 0.8;
       const worstRthEl = document.getElementById('resWorstRth');
       if (res.isRthWorstAboveCurveMax) {
         worstRthEl.innerText = `${res.rthWorst.toFixed(2)}*`;
         worstRthEl.className = 'text-xl font-bold text-rose-400 mt-0.5';
         worstRthEl.title = `Min CR (${res.compMinPct.toFixed(1)}%) 已超出曲線最大測試點 (${res.rthWorstInterp.maxBound.toFixed(1)}%)，此數值為曲線端點截斷值`;
+      } else if (res.isRthBelowCurveMin) {
+        worstRthEl.innerText = `> ${res.rthWorst.toFixed(2)}*`;
+        worstRthEl.className = (res.status === 'FAIL' || isRthOverSpec)
+          ? 'text-xl font-bold text-rose-400 mt-0.5'
+          : 'text-xl font-bold text-amber-400 mt-0.5';
+        worstRthEl.title = `Min CR (${res.compMinPct.toFixed(1)}%) 低於熱阻曲線最小測試點 (${res.rthWorstInterp.minBound.toFixed(1)}%)，真實熱阻 > ${res.rthWorst.toFixed(2)}（保守外推約 ~${(res.conservativeRth ?? res.rthWorst).toFixed(2)} cm²·K/W）`;
+      } else if (isRthOverSpec) {
+        worstRthEl.innerText = res.rthWorst.toFixed(2);
+        worstRthEl.className = 'text-xl font-bold text-rose-400 mt-0.5';
+        worstRthEl.title = `最差熱阻 ${res.rthWorst.toFixed(2)} 已超過上限 ${state.limits.maxRth.toFixed(2)} cm²·K/W`;
+      } else if (isRthWarnSpec) {
+        worstRthEl.innerText = res.rthWorst.toFixed(2);
+        worstRthEl.className = 'text-xl font-bold text-amber-400 mt-0.5';
+        worstRthEl.title = `最差熱阻已達上限 ${state.limits.maxRth.toFixed(2)} cm²·K/W 的 80% 警戒區`;
       } else {
         worstRthEl.innerText = res.rthWorst.toFixed(2);
         worstRthEl.className = 'text-xl font-bold text-sky-400 mt-0.5';
@@ -3218,9 +3358,24 @@
       const deltaTMaxLive = rTotMaxLive * apLive.powerW;
       const worstRthSubEl = document.getElementById('resWorstRthSub');
       if (worstRthSubEl) {
-        worstRthSubEl.innerText = apLive.powerW > 0
-          ? `cm²·K/W · ΔT +${deltaTMaxLive.toFixed(1)}°C`
-          : 'cm²·K/W';
+        if (res.isRthBelowCurveMin) {
+          worstRthSubEl.innerText = apLive.powerW > 0
+            ? `⚠ 低於熱阻下限 · ΔT > +${deltaTMaxLive.toFixed(1)}°C`
+            : '⚠ 低於熱阻下限，真實 Rmax 更高';
+          worstRthSubEl.className = (res.status === 'FAIL' || isRthOverSpec)
+            ? 'text-[10px] text-rose-400 font-medium truncate'
+            : 'text-[10px] text-amber-400 font-medium truncate';
+        } else if (isRthOverSpec) {
+          worstRthSubEl.innerText = apLive.powerW > 0
+            ? `✖ 超出上限 ${state.limits.maxRth.toFixed(2)} · ΔT +${deltaTMaxLive.toFixed(1)}°C`
+            : `✖ 超出上限 ${state.limits.maxRth.toFixed(2)} cm²·K/W`;
+          worstRthSubEl.className = 'text-[10px] text-rose-400 font-medium truncate';
+        } else {
+          worstRthSubEl.innerText = apLive.powerW > 0
+            ? `cm²·K/W · ΔT +${deltaTMaxLive.toFixed(1)}°C`
+            : 'cm²·K/W';
+          worstRthSubEl.className = 'text-[10px] text-[#e2e4e9]/50 truncate';
+        }
       }
       const dtNomEl = document.getElementById('convDeltaTNomVal');
       const dtMaxEl = document.getElementById('convDeltaTMaxVal');
@@ -3260,9 +3415,23 @@
       if (res.isAboveCurveMax) {
         interpTag.className = 'text-[10px] text-rose-400 truncate';
         interpTag.innerText = `· ✖ 超出上限 ${res.psiMaxInterp.maxBound}%`;
+      } else if (res.isRthBelowCurveMin) {
+        const isCriticalRth = res.status === 'FAIL' || isRthOverSpec;
+        interpTag.className = isCriticalRth ? 'text-[10px] text-rose-400 truncate' : 'text-[10px] text-amber-400 truncate';
+        interpTag.innerText = isCriticalRth
+          ? `· ✖ 低於熱阻下限 ${res.rthWorstInterp.minBound}% (熱阻無保證)`
+          : `· ⚠ 低於熱阻下限 ${res.rthWorstInterp.minBound}% (Rmax>${res.rthWorst.toFixed(2)})`;
       } else if (res.isOutOfCurveRange) {
         interpTag.className = 'text-[10px] text-amber-400 truncate';
         interpTag.innerText = `· ⚠ 低於下限 [${res.psiMaxInterp.minBound}%~${res.psiMaxInterp.maxBound}%]`;
+      } else if (isPsiOverSpec || isRthOverSpec) {
+        interpTag.className = 'text-[10px] text-rose-400 truncate';
+        interpTag.innerText = isRthOverSpec && isPsiOverSpec
+          ? '· ✖ 壓力與熱阻均超上限'
+          : (isRthOverSpec ? '· ✖ 熱阻超出設計上限' : '· ✖ 壓力超出設計上限');
+      } else if (isPsiWarnSpec || isRthWarnSpec) {
+        interpTag.className = 'text-[10px] text-amber-400 truncate';
+        interpTag.innerText = '· ⚠ 達設計上限 80% 警戒';
       } else {
         interpTag.className = 'text-[10px] text-[#e2e4e9]/45 truncate';
         interpTag.innerText = '· 曲線內插';
@@ -3282,11 +3451,11 @@
         ? 'text-rose-400'
         : (res.status === 'WARNING' ? 'text-amber-300' : 'text-emerald-400');
       document.getElementById('verdictCompRange').innerHTML =
-        `<span class="text-[#e2e4e9]/60 text-xs font-medium">Min</span> <span>${Math.round(res.compMinPct)}%</span>` +
+        `<span class="text-[#e2e4e9]/60 text-xs font-medium">Min</span> <span>${res.compMinPct.toFixed(1)}%</span>` +
         `<span class="text-[#e2e4e9]/30 mx-1">·</span>` +
-        `<span class="${compNomHighlightCls} text-xs font-semibold">Nom</span> <span class="${compNomHighlightCls}">${Math.round(res.compNomPct)}%</span>` +
+        `<span class="${compNomHighlightCls} text-xs font-semibold">Nom</span> <span class="${compNomHighlightCls}">${res.compNomPct.toFixed(1)}%</span>` +
         `<span class="text-[#e2e4e9]/30 mx-1">·</span>` +
-        `<span class="text-[#e2e4e9]/60 text-xs font-medium">Max</span> <span>${Math.round(res.compMaxPct)}%</span>`;
+        `<span class="text-[#e2e4e9]/60 text-xs font-medium">Max</span> <span>${res.compMaxPct.toFixed(1)}%</span>`;
 
       if (res.status === 'FAIL') {
         if (scoreBadgeEl) scoreBadgeEl.classList.add('hidden');
@@ -3295,12 +3464,13 @@
           statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-rose-500 text-white';
           statusPillEl.innerText = 'FAIL';
         }
-        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-rose-500/45';
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-4 transition-all duration-200 bg-[#14161a] border-rose-500/45';
         iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-rose-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-rose-400';
         iconEl.setAttribute('data-lucide', 'alert-octagon');
         tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-rose-400';
         tagEl.innerText = 'FAIL - 不相容 / 超出規格';
-        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${Math.round(res.compNomPct)}%)`;
+        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${res.compNomPct.toFixed(1)}%)`;
+        titleEl.title = titleEl.innerText;
         descEl.innerText = `✖ ${res.conciseReason}`;
       } else if (res.status === 'WARNING') {
         if (iconEl) iconEl.classList.add('hidden');
@@ -3312,11 +3482,12 @@
           statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-amber-500 text-[#0b0c0e]';
           statusPillEl.innerText = 'WARNING';
         }
-        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-amber-500/45';
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-4 transition-all duration-200 bg-[#14161a] border-amber-500/45';
         iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-amber-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-amber-300';
         tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-amber-400';
         tagEl.innerText = `WARNING - 警告邊界 · 適配度 ${res.suitabilityScore.toFixed(1)} 分`;
-        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${Math.round(res.compNomPct)}%)`;
+        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${res.compNomPct.toFixed(1)}%)`;
+        titleEl.title = titleEl.innerText;
         descEl.innerText = `⚠ ${res.conciseReason}`;
       } else {
         if (iconEl) iconEl.classList.add('hidden');
@@ -3328,11 +3499,12 @@
           statusPillEl.className = 'px-3.5 py-1 rounded-[6px] text-sm font-bold tracking-wider bg-emerald-500 text-white';
           statusPillEl.innerText = 'PASS';
         }
-        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-5 transition-all duration-200 bg-[#14161a] border-[#4f46e5]/40';
+        banner.className = 'rounded-[12px] p-5 border flex items-center justify-between gap-4 transition-all duration-200 bg-[#14161a] border-[#4f46e5]/40';
         iconBg.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-emerald-500 bg-[#1c1f24] flex flex-col items-center justify-center shrink-0 text-emerald-300';
         tagEl.className = 'text-[11px] font-mono font-bold tracking-wider text-emerald-400';
         tagEl.innerText = `PASS - 設計安全 · 適配度 ${res.suitabilityScore.toFixed(1)} 分`;
-        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${Math.round(res.compNomPct)}%)`;
+        titleEl.innerText = `${activeMat.vendor} ${activeMat.partNumber} · 壓縮量 ${res.nomX.toFixed(3)} mm (${res.compNomPct.toFixed(1)}%)`;
+        titleEl.title = titleEl.innerText;
         descEl.innerText = '所有幾何與熱傳壓力指標均符合工程標準規範（安全餘裕 > 20%）。';
       }
 
@@ -3394,6 +3566,7 @@
           hsType: baseCtx.hsType,
           analysisMode: baseCtx.analysisMode,
           crDenomMode: baseCtx.crDenomMode,
+          allowLowExtrapolation: !!(baseCtx.allowLowExtrapolation ?? state.allowLowExtrapolation),
           dimensions: {
             A: { ...baseCtx.dimensions.A },
             B: { ...baseCtx.dimensions.B },
@@ -3949,6 +4122,29 @@
         });
       });
 
+      function updateAllowLowExtrapUI() {
+        const chk = document.getElementById('toggleAllowLowExtrap');
+        const lbl = document.getElementById('allowLowExtrapLabel');
+        if (chk) chk.checked = !!state.allowLowExtrapolation;
+        if (lbl) {
+          lbl.className = state.allowLowExtrapolation
+            ? 'inline-flex items-center gap-1.5 text-[10px] font-semibold text-amber-300 cursor-pointer select-none px-2 py-0.5 rounded-[5px] bg-amber-500/15 border border-amber-500/45 hover:bg-amber-500/20 transition whitespace-nowrap'
+            : 'inline-flex items-center gap-1.5 text-[10px] font-medium text-[#e2e4e9]/70 cursor-pointer select-none px-2 py-0.5 rounded-[5px] bg-[#1c1f24] border border-white/10 hover:border-amber-500/40 transition whitespace-nowrap';
+        }
+      }
+
+      document.getElementById('toggleAllowLowExtrap')?.addEventListener('change', (e) => {
+        state.allowLowExtrapolation = !!e.target.checked;
+        updateAllowLowExtrapUI();
+        updateAll();
+        showToast(
+          state.allowLowExtrapolation
+            ? '已開啟低端曲線外插：低於曲線最小測試點將降級為 WARNING（評分封頂 69.9 分）'
+            : '已關閉低端外插（嚴格模式）：低於曲線最小測試點將一律判定 FAIL',
+          'info'
+        );
+      });
+
       ['limitMinComp', 'limitMaxComp', 'limitMaxPSI', 'limitMaxRth'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
           if (id === 'limitMaxPSI') {
@@ -4490,6 +4686,8 @@
         state.analysisMode = 'RSS';
         state.crDenomMode = 'NOM';
         state.keffBltMode = 'NOM';
+        state.allowLowExtrapolation = false;
+        updateAllowLowExtrapUI();
         state.selectedMaterialId = '';
         state.reportSnapshots = [];
         state.mechGroupNames = {};
@@ -4560,6 +4758,7 @@
           analysisMode: state.analysisMode,
           crDenomMode: state.crDenomMode,
           symTolMode: state.symTolMode,
+          allowLowExtrapolation: !!state.allowLowExtrapolation,
           convAutoSyncLimit: state.convAutoSyncLimit,
           keffBltMode: state.keffBltMode,
           chartViewMode: state.chartViewMode,
@@ -4623,6 +4822,7 @@
         if (['WC', 'RSS'].includes(data.analysisMode)) state.analysisMode = data.analysisMode;
         if (['NOM', 'MODIFY'].includes(data.crDenomMode)) state.crDenomMode = data.crDenomMode;
         if (typeof data.symTolMode === 'boolean') state.symTolMode = data.symTolMode;
+        state.allowLowExtrapolation = typeof data.allowLowExtrapolation === 'boolean' ? data.allowLowExtrapolation : false;
         if (typeof data.convAutoSyncLimit === 'boolean') state.convAutoSyncLimit = data.convAutoSyncLimit;
         if (['NOM', 'WORST'].includes(data.keffBltMode)) state.keffBltMode = data.keffBltMode;
         if (['RTH', 'COMP', 'KEFF'].includes(data.chartViewMode)) state.chartViewMode = data.chartViewMode;
@@ -4719,6 +4919,7 @@
         populateMaterialSelect();
         renderMechPresetsBar();
         updateReportCountBadge();
+        updateAllowLowExtrapUI();
         updateConvSyncBadgeUI();
         syncPressureFromForce(false);
         const curRthCm2 = parseFloat(elRthCm2?.value);
